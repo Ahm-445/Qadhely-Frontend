@@ -63,7 +63,7 @@ export default function NotificationObserver() {
 			try {
 				const href = notificationHref(response.notification.request.content.data);
 
-				// not an "items added" notification, or malformed: ignore it
+				// not a notification that opens a group, or malformed: ignore it
 				if (href === null) return;
 
 				// signed out: the group could not be loaded, so stay where we are

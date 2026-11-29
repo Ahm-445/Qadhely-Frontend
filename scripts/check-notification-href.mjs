@@ -32,7 +32,7 @@ for (const extension of [".ts", ".tsx"]) {
 	};
 }
 
-const { notificationHref, ITEMS_ADDED_NOTIFICATION, LIST_COMPLETED_NOTIFICATION } = require(resolve(root, "utils/notificationHref.ts"));
+const { notificationHref, ITEMS_ADDED_NOTIFICATION, LIST_COMPLETED_NOTIFICATION, ITEM_NOT_FOUND_NOTIFICATION } = require(resolve(root, "utils/notificationHref.ts"));
 const { groupEntryHref } = require(resolve(root, "hooks/useGroup.tsx"));
 
 
@@ -211,6 +211,34 @@ for (const type of ["list_complete", "LIST_COMPLETED", "list-completed", "comple
 		assert.equal(notificationHref({ ...completedPayload, type }), null);
 	});
 }
+
+// US 17 — "item not found" opens the group exactly like the others
+
+// exactly what the backend sends to an admin of a 3-person group (see tests/us17 in the backend)
+const notFoundPayload = {
+	...backendPayload,
+	type: "item_not_found",
+	memberCount: 3,
+	itemId: "665f1c2a9b1e8a0087654321",
+	itemName: "Fresh milk",
+	replacementText: "Low fat milk",
+};
+
+test("the item-not-found type matches the one the backend sends", () => {
+	assert.equal(ITEM_NOT_FOUND_NOTIFICATION, "item_not_found");
+});
+
+test("an item-not-found notification opens the group's list, with the group, role and member count", () => {
+	assert.deepEqual(notificationHref(notFoundPayload), {
+		pathname: "/group/list",
+		params: { id: GROUP_ID, name: "Family groceries", myRole: "admin", memberCount: "3" },
+	});
+});
+
+test("item not found: a malformed group id is ignored", () => {
+	assert.equal(notificationHref({ ...notFoundPayload, groupId: "../Home" }), null);
+});
+
 
 test("list completed: a missing name and an unusable member count fall back to defaults", () => {
 	const { params } = notificationHref({ ...completedPayload, groupName: undefined, memberCount: "many" });

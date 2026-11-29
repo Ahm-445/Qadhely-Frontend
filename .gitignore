@@ -9,6 +9,12 @@ dist/
 web-build/
 expo-env.d.ts
 
+# Firebase service account key (FCM V1): a secret, uploaded to EAS and never committed.
+# google-services.json is not a secret and is committed, because the build needs it.
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
 # Native
 .kotlin/
 *.orig.*

@@ -18,7 +18,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.Qadhely_Frontend"
+      "package": "com.cacheandcarry.qadhely",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "server",
