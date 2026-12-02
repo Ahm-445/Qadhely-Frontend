@@ -7,7 +7,6 @@ import {
 	ActivityIndicator,
 	FlatList,
 	KeyboardAvoidingView,
-	Platform,
 	StatusBar,
 	Text,
 	TextInput,
@@ -120,7 +119,9 @@ function CreateGroup() {
 
 			<SafeAreaView style={groupsStyles.safeArea}>
 
-				<KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+				{/* "padding" on Android too: the app draws edge to edge, so Android no longer shrinks the
+				    window for the keyboard */}
+				<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
 
 					<Header />
 

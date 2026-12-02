@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
 	ActivityIndicator,
 	Animated,
+	Keyboard,
 	KeyboardAvoidingView,
 	Modal,
 	Platform,
@@ -11,6 +12,7 @@ import {
 	View,
 } from 'react-native';
 import { OtpInput, OtpInputRef } from 'react-native-otp-entry';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // npm install react-native-otp-entry
 
 
@@ -70,6 +72,20 @@ const OtpScreen: React.FC<OtpScreenProps> = ({
 
 	const otpRef = useRef<OtpInputRef>(null);
 	const shake = useRef(new Animated.Value(0)).current;
+
+	// The app draws edge to edge, so the sheet reaches under Android's navigation bar: keep that
+	// space free. Not while the keyboard is open, because the keyboard already covers that area.
+	const insets = useSafeAreaInsets();
+	const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+	useEffect(() => {
+		const shown = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+		const hidden = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
+		return () => {
+			shown.remove();
+			hidden.remove();
+		};
+	}, []);
 
 	/* ----------------------------- Reset on open ----------------------------- */
 	useEffect(() => {
@@ -155,15 +171,17 @@ const OtpScreen: React.FC<OtpScreenProps> = ({
 			onRequestClose={onClose}
 			statusBarTranslucent
 		>
+			{/* "padding" on Android too: the app draws edge to edge, so Android no longer shrinks the
+			    window for the keyboard. The padding is only as tall as the part the keyboard covers. */}
 			<KeyboardAvoidingView
 				style={styles.flex}
-				behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+				behavior="padding"
 			>
 				{/* Backdrop */}
 				<Pressable style={styles.backdrop} onPress={onClose} />
 
 				{/* Sheet */}
-				<View style={styles.sheet}>
+				<View style={[styles.sheet, !keyboardOpen && { paddingBottom: styles.sheet.paddingBottom + insets.bottom }]}>
 					<View style={styles.handle} />
 
 					<Pressable

@@ -1,6 +1,6 @@
 import { createGroupsStyles } from "@/assets/styles/groups.styles";
 import { useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 import useGroups, { type ListItem } from "../hooks/useGroups";
 import { useTheme } from "../hooks/useTheme";
@@ -63,9 +63,11 @@ function EditItemModal({ item, onClose, onSaved }: EditItemModalProps) {
 	return (
 		<Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
 
+			{/* "padding" on Android too: the app draws edge to edge, so Android no longer shrinks the
+			    window for the keyboard. The padding is only as tall as the part the keyboard covers. */}
 			<KeyboardAvoidingView
 				style={groupsStyles.modalBackdrop}
-				behavior={Platform.OS === "ios" ? "padding" : undefined}
+				behavior="padding"
 			>
 
 				<View style={groupsStyles.modalCard}>

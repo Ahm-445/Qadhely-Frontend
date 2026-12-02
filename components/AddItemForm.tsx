@@ -15,7 +15,7 @@ import {
 	TouchableOpacity,
 	View
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import BackButton from "./BackButton";
 import { useGroup } from "../hooks/useGroup";
@@ -57,6 +57,8 @@ interface AddItemFormProps {
 function AddItemForm({ itemId, onAdded, onCancel, replacing, initialQuantity = "", initialUnit }: AddItemFormProps) {
 
 	const { colors } = useTheme();
+	// the app draws edge to edge: keep the sheet's content clear of Android's navigation bar
+	const insets = useSafeAreaInsets();
 	const groupsStyles = createGroupsStyles(colors);
 
 	const { id: groupId, name: groupName } = useGroup();
@@ -302,7 +304,7 @@ function AddItemForm({ itemId, onAdded, onCancel, replacing, initialQuantity = "
 
 					<Pressable style={groupsStyles.sheetBackdrop} onPress={() => setUnitPickerOpen(false)}>
 
-						<View style={[groupsStyles.sheet, { backgroundColor: colors.surface }]}>
+						<View style={[groupsStyles.sheet, { backgroundColor: colors.surface, paddingBottom: groupsStyles.sheet.paddingBottom + insets.bottom }]}>
 
 							<View style={groupsStyles.sheetHandle} />
 

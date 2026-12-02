@@ -2,6 +2,7 @@ import { createGroupsStyles } from "@/assets/styles/groups.styles";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ContactPickerItem from "./ContactPickerItem";
 import useGroups, { RegisteredContact } from "../hooks/useGroups";
@@ -22,6 +23,8 @@ interface AddMembersModalProps {
 function AddMembersModal({ visible, groupId, memberIds, onClose, onAdded }: AddMembersModalProps) {
 
 	const { colors } = useTheme();
+	// the app draws edge to edge: keep the sheet's content clear of Android's navigation bar
+	const insets = useSafeAreaInsets();
 	const groupsStyles = createGroupsStyles(colors);
 
 	const { getRegisteredContacts, addGroupMember } = useGroups();
@@ -105,7 +108,7 @@ function AddMembersModal({ visible, groupId, memberIds, onClose, onAdded }: AddM
 			<Pressable style={groupsStyles.sheetBackdrop} onPress={saving ? undefined : onClose}>
 
 				<Pressable onPress={() => {}}>
-					<LinearGradient colors={colors.gradients.surface} style={[groupsStyles.sheet, { maxHeight: 560 }]}>
+					<LinearGradient colors={colors.gradients.surface} style={[groupsStyles.sheet, { maxHeight: 560 + insets.bottom, paddingBottom: groupsStyles.sheet.paddingBottom + insets.bottom }]}>
 
 						<View style={groupsStyles.sheetHandle} />
 

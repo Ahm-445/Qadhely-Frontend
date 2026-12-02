@@ -1,6 +1,6 @@
 import { createGroupsStyles } from "@/assets/styles/groups.styles";
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 import type { ListItem } from "../hooks/useGroups";
 import { useTheme } from "../hooks/useTheme";
@@ -46,9 +46,11 @@ function ReplacementTextModal({ item, onClose, onSubmit }: ReplacementTextModalP
 	return (
 		<Modal visible transparent animationType="fade" onRequestClose={saving ? undefined : onClose} statusBarTranslucent>
 
+			{/* "padding" on Android too: the app draws edge to edge, so Android no longer shrinks the
+			    window for the keyboard. The padding is only as tall as the part the keyboard covers. */}
 			<KeyboardAvoidingView
 				style={groupsStyles.modalBackdrop}
-				behavior={Platform.OS === "ios" ? "padding" : undefined}
+				behavior="padding"
 			>
 
 				<View style={groupsStyles.modalCard}>
