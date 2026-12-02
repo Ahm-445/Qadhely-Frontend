@@ -15,6 +15,10 @@ expo-env.d.ts
 *serviceAccount*.json
 *firebase-adminsdk*.json
 
+# App builds: large files, shared by link, never committed
+*.apk
+*.aab
+
 # Native
 .kotlin/
 *.orig.*
