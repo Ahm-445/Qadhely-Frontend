@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1034944852626",
+    "project_id": "qadhely-swe444",
+    "storage_bucket": "qadhely-swe444.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1034944852626:android:811773a245668bb8a4ec4b",
+        "android_client_info": {
+          "package_name": "com.cacheandcarry.qadhely"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBhd4C9gWc0u_RayvkqBp0rmhW1nfg83BI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -13,11 +13,19 @@ import { groupEntryHref } from "../hooks/useGroup";
 //
 // US 21 AC-02 — the "list completed" notification has the same data with type "list_completed",
 // and opens the same group screen.
+//
+// US 17 — the "item not found" notification carries the same group data with type
+// "item_not_found", and opens the same group screen, where the item is marked.
 
 export const ITEMS_ADDED_NOTIFICATION = "items_added";
 export const LIST_COMPLETED_NOTIFICATION = "list_completed";
+export const ITEM_NOT_FOUND_NOTIFICATION = "item_not_found";
 
-const GROUP_NOTIFICATION_TYPES: unknown[] = [ITEMS_ADDED_NOTIFICATION, LIST_COMPLETED_NOTIFICATION];
+const GROUP_NOTIFICATION_TYPES: unknown[] = [
+	ITEMS_ADDED_NOTIFICATION,
+	LIST_COMPLETED_NOTIFICATION,
+	ITEM_NOT_FOUND_NOTIFICATION,
+];
 
 // a MongoDB ObjectId, which is what the backend uses for a group id
 const GROUP_ID_PATTERN = /^[0-9a-fA-F]{24}$/;
@@ -34,7 +42,7 @@ function nonEmptyText(value: unknown): string | null {
 }
 
 
-/** The group route for a notification's data, or null when it is not a usable "items added" or "list completed" notification. */
+/** The group route for a notification's data, or null when it is not a usable group notification. */
 export function notificationHref(data: unknown): Href | null {
 
 	if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
