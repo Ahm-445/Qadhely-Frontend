@@ -20,6 +20,8 @@ interface Session {
 interface AuthContextType {
 	user:					(Session | null)
 	isAuthenticated: 		boolean
+	// true until the session saved on the phone has been read; until then, "logged out" is not known yet
+	isLoading:				boolean
 	checkPhoneLogin: 		(phoneNumber: string) => Promise<{ success: boolean; error?: undefined; } | { success: boolean; error: string; } | undefined>
 	checkPhoneRegister: 	(handleName: string, phoneNumber: string) => Promise<{ success: boolean; error?: undefined; } | { success: boolean; error: string; } | undefined>
 	login: 					(phoneNumber: string, otp: string) => Promise<{ success: boolean; error?: undefined; } | { success: boolean; error: string; } | undefined>
@@ -35,6 +37,7 @@ const AuthContext = createContext<null | AuthContextType>(null);
 export function AuthProvider({ children }: {children: ReactNode}) {
 
 	const [user, setUser] = useState<Session | null>(null);
+	const [isLoading, setIsLoading] = useState(true);
 
 	useEffect(() => {
 
@@ -49,7 +52,10 @@ export function AuthProvider({ children }: {children: ReactNode}) {
 				if (sessionToken) void registerPushToken(sessionToken);
 			}
 		
-		});
+		})
+		// unreadable storage or a damaged session: start logged out
+		.catch(() => setUser(null))
+		.finally(() => setIsLoading(false));
 
 	}, []);
 
@@ -186,7 +192,7 @@ export function AuthProvider({ children }: {children: ReactNode}) {
   	const isAuthenticated = (user !== null);
 
   	return (
-    	<AuthContext.Provider value={{ user, checkPhoneLogin, checkPhoneRegister, login, register, logout, isAuthenticated }}>
+    	<AuthContext.Provider value={{ user, checkPhoneLogin, checkPhoneRegister, login, register, logout, isAuthenticated, isLoading }}>
       	{children}
     	</AuthContext.Provider>
   );
