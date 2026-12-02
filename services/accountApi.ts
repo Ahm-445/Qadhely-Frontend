@@ -1,5 +1,6 @@
 import { API_BASE_URL } from "../config/api";
 import { ApiError } from "./registrationApi";
+import { reportSessionExpired } from "./session";
 
 
 // US 04 — Delete Account
@@ -50,6 +51,9 @@ async function authPost(path: string, token: string, body: object = {}): Promise
 	const data = await response.json().catch(() => null);
 
 	if (!response.ok) {
+
+		// the session token was rejected (expired or invalid): sign out
+		if (response.status === 401) reportSessionExpired();
 
 		const serverMessage = typeof data?.error === "string" ? data.error : null;
 

@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import NotificationObserver from "../../components/NotificationObserver";
+import SessionGuard from "../../components/SessionGuard";
 import { AuthProvider } from "../../hooks/useAuth";
 import { ThemeProvider } from "../../hooks/useTheme";
 
@@ -17,6 +18,9 @@ export default function RootLayout() {
 
 					{/* US 18: opens the right group when a notification is tapped (no push on web) */}
 					{Platform.OS !== "web" && <NotificationObserver />}
+
+					{/* back to Login when the session expires or the backend rejects it */}
+					<SessionGuard />
 
 					<Stack screenOptions={{headerShown: false}}>
 

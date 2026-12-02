@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { API_BASE_URL } from "../config/api";
+import { reportSessionExpired } from "./session";
 
 
 // US 12 — the product catalog.
@@ -92,9 +93,10 @@ export async function searchCatalog(
 	}, REQUEST_TIMEOUT_MS);
 
 	let response: Response;
+	let token: string | null = null;
 
 	try {
-		const token = await getToken();
+		token = await getToken();
 		const params = `q=${encodeURIComponent(query)}&limit=${limit}&offset=${offset}`;
 
 		response = await fetch(`${API_BASE_URL}/api/catalog/search?${params}`, {
@@ -125,6 +127,8 @@ export async function searchCatalog(
 	if (!response.ok) {
 
 		if (response.status === 401) {
+			// the session token was rejected (expired or invalid): sign out
+			if (token) reportSessionExpired();
 			throw new Error("Your session has expired. Please log in again.");
 		}
 

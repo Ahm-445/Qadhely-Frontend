@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Contact, ContactField, requestPermissionsAsync } from "expo-contacts";
 import { useCallback, useState } from "react";
 import { API_BASE_URL } from "../config/api";
+import { reportSessionExpired } from "../services/session";
 import type { CatalogItem } from "../services/catalog";
 import type { Unit } from "../utils/quantity";
 
@@ -109,6 +110,9 @@ async function request<T>(path: string, method: "GET" | "POST" | "PATCH" | "DELE
 		});
 
 		const data = await response.json().catch(() => ({}));
+
+		// the session token was rejected (expired or invalid): sign out
+		if (response.status === 401 && token) reportSessionExpired();
 
 		if (!response.ok) {
 			throw new Error(data.error || `HTTP ${response.status}`);

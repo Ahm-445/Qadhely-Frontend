@@ -1,7 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import { Alert, AppState } from "react-native";
 import { API_BASE_URL } from "../config/api";
 import { registerPushToken, unregisterPushToken } from "../services/pushNotifications";
+import { isTokenExpired, onSessionExpired } from "../services/session";
 import { requestRegistrationOtp, verifyRegistrationOtp } from "../services/registrationApi";
 
 
@@ -39,16 +41,31 @@ export function AuthProvider({ children }: {children: ReactNode}) {
 	const [user, setUser] = useState<Session | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 
+	// the signed-in session, for the listeners below that are registered only once
+	const userRef = useRef<Session | null>(null);
+
+	useEffect(() => {
+		userRef.current = user;
+	}, [user]);
+
 	useEffect(() => {
 
 		AsyncStorage.getItem("user").then((value) => {
 	  	
 			if (value) {
 				const session = JSON.parse(value);
+				const sessionToken = session?.token ?? session?.jwt;
+
+				// a login that expired while the app was closed: back to the login screen
+				if (typeof sessionToken === "string" && isTokenExpired(sessionToken)) {
+					void AsyncStorage.removeItem("user");
+					showSessionExpired();
+					return;
+				}
+
 				setUser(session);
 
 				// the push token can change between launches, so link this phone again
-				const sessionToken = session?.token ?? session?.jwt;
 				if (sessionToken) void registerPushToken(sessionToken);
 			}
 		
@@ -56,6 +73,35 @@ export function AuthProvider({ children }: {children: ReactNode}) {
 		// unreadable storage or a damaged session: start logged out
 		.catch(() => setUser(null))
 		.finally(() => setIsLoading(false));
+
+	}, []);
+
+
+	// The session ended without the user logging out: its date passed while the app was in the
+	// background, or the backend rejected it (services/session.ts). Forget it locally; the start
+	// screen then goes to Login. The push token is not unlinked, because that request needs a
+	// valid session too: the next login moves this phone to that account.
+	useEffect(() => {
+
+		const expire = () => {
+			if (!userRef.current) return;
+			userRef.current = null;
+			setUser(null);
+			void AsyncStorage.removeItem("user");
+			showSessionExpired();
+		};
+
+		const stopListening = onSessionExpired(expire);
+
+		const appState = AppState.addEventListener("change", (state) => {
+			const token = userRef.current?.token ?? userRef.current?.jwt;
+			if (state === "active" && token && isTokenExpired(token)) expire();
+		});
+
+		return () => {
+			stopListening();
+			appState.remove();
+		};
 
 	}, []);
 
@@ -196,6 +242,11 @@ export function AuthProvider({ children }: {children: ReactNode}) {
       	{children}
     	</AuthContext.Provider>
   );
+}
+
+
+function showSessionExpired() {
+	Alert.alert("Session expired", "Please log in again.");
 }
 
 
