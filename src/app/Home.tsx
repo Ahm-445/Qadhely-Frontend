@@ -127,7 +127,6 @@ const handleShareInvite = async (group: Group) => {
 						renderItem={({ item }) => (
 							<GroupCard
 								group={item}
-								onShareInvite={handleShareInvite}
 								onLongPress={handleLongPress}
 								onPress={() => router.push(groupEntryHref({
 									id: item.id, name: item.name, myRole: item.myRole, memberCount: String(item.memberCount)
@@ -140,6 +139,9 @@ const handleShareInvite = async (group: Group) => {
 				<GroupOptionsDialog
 					group={groupOptions}
 					onClose={() => setGroupOptions(null)}
+					// the dialog closes first, so the share sheet opens over Home and its failure is
+					// not reported behind a closed dialog
+					onShare={(group) => { setGroupOptions(null); handleShareInvite(group); }}
 					onLeave={(group) => { setGroupOptions(null); setGroupToLeave(group); }}
 					onDelete={(group) => { setGroupOptions(null); setGroupToDelete(group); }}
 				/>

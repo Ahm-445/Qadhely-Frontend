@@ -53,8 +53,9 @@ app: never put a secret there.
 ## Sharing a group with a link (US 06)
 
 A Group Creator or an admin generates the link from the app: long-press the group on
-Home, or "By invite link" on the group's members screen. The link carries the
-server's address, so the person it is sent to can open it without the app installed:
+Home and pick "Share invite", or use "By invite link" on the group's members screen.
+The link carries the server's address, so the person it is sent to can open it without
+the app installed:
 
 ```
 https://<the backend's address>/api/groups/join/<48 hex>

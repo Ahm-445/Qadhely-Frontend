@@ -52,8 +52,10 @@ scheme, so the link does nothing there.
 address as `INVITE_LINK_DEV`.
 
 **C-2 (AC-02). Signed in, by link.** Signed in as an admin of a group, long-press
-the group on Home, **Share Invite**, and send it to a second account. Sign in as that
+the group on Home, **Share invite**, and send it to a second account. Sign in as that
 account, open the link, tap **Open in Qadhely**.
+
+- the option is there for the Group Creator and admins, and not for a regular member
 
 - the app opens on the group's **shopping list**, with no extra tap
 - the group appears on that account's Home

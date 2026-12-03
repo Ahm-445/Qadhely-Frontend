@@ -12,25 +12,29 @@ import { useTheme } from "../hooks/useTheme";
 interface GroupOptionsDialogProps {
 	group: Group | null	// the long-pressed group; null keeps the dialog closed
 	onClose: () => void
+	onShare: (group: Group) => void
 	onLeave: (group: Group) => void
 	onDelete: (group: Group) => void
 }
 
 
-function GroupOptionsDialog({ group, onClose, onLeave, onDelete }: GroupOptionsDialogProps) {
+function GroupOptionsDialog({ group, onClose, onShare, onLeave, onDelete }: GroupOptionsDialogProps) {
 
 	const { colors } = useTheme();
 	const groupsStyles = createGroupsStyles(colors);
 
-	const option = (icon: "exit-outline" | "trash-outline", label: string, onPress: () => void) => (
+	// US 06: the Group Creator and admins invite, the same rule as the members screen
+	const canInvite = group?.myRole === "creator" || group?.myRole === "admin";
+
+	const option = (icon: "share-outline" | "exit-outline" | "trash-outline", label: string, color: string, onPress: () => void) => (
 		<TouchableOpacity
 			style={[groupsStyles.dialogAckRow, { marginTop: 12 }]}
 			activeOpacity={0.8}
 			onPress={onPress}
 			accessibilityRole="button"
 		>
-			<Ionicons name={icon} size={22} color={colors.danger} />
-			<Text style={[groupsStyles.dialogAckText, { color: colors.danger }]}>{label}</Text>
+			<Ionicons name={icon} size={22} color={color} />
+			<Text style={[groupsStyles.dialogAckText, { color }]}>{label}</Text>
 		</TouchableOpacity>
 	);
 
@@ -43,9 +47,11 @@ function GroupOptionsDialog({ group, onClose, onLeave, onDelete }: GroupOptionsD
 
 					<Text style={groupsStyles.dialogGroupName} numberOfLines={2}>{group?.name}</Text>
 
-					{group && option("exit-outline", "Leave group", () => onLeave(group))}
+					{group && canInvite && option("share-outline", "Share invite", colors.primary, () => onShare(group))}
 
-					{group?.myRole === "creator" && option("trash-outline", "Delete group", () => onDelete(group))}
+					{group && option("exit-outline", "Leave group", colors.danger, () => onLeave(group))}
+
+					{group?.myRole === "creator" && option("trash-outline", "Delete group", colors.danger, () => onDelete(group))}
 
 					<TouchableOpacity
 						style={[groupsStyles.dialogButton, groupsStyles.dialogCancelButton, { flex: 0, marginTop: 20 }]}

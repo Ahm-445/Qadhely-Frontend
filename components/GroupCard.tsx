@@ -10,7 +10,8 @@ import type { Group } from "../hooks/useGroups";
 interface GroupCardProps {
   group: Group;
   onPress?: () => void;
-  onShareInvite?: (group: Group) => void;
+  // US 06: sharing an invite lives in the long press options, not on the card: the card is the
+  // group itself, and a second button under every one of them made the list noisy
   onLongPress?: (group: Group) => void; // US 08 / US 09: long press opens the group options (leave; delete for the Group Creator)
 }
 
@@ -23,7 +24,6 @@ export const ROLE_LABELS: Record<Group["myRole"], string> = {
 const GroupCard: React.FC<GroupCardProps> = ({
   group,
   onPress,
-  onShareInvite,
   onLongPress,
 }) => {
   const { colors } = useTheme();
@@ -33,11 +33,8 @@ const GroupCard: React.FC<GroupCardProps> = ({
     group.memberCount === 1 ? "member" : "members"
   }`;
 
-  const canInvite = group.myRole === "creator" || group.myRole === "admin";
-
   return (
-    <View>
-      <TouchableOpacity
+    <TouchableOpacity
         activeOpacity={0.8}
         onPress={onPress}
         onLongPress={onLongPress ? () => onLongPress(group) : undefined}
@@ -71,21 +68,7 @@ const GroupCard: React.FC<GroupCardProps> = ({
             color={colors.textMuted}
           />
         </LinearGradient>
-      </TouchableOpacity>
-
-      {canInvite && onShareInvite && (
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={() => onShareInvite(group)}
-          style={{ paddingHorizontal: 16, paddingVertical: 10 }}
-        >
-          <Text style={{ color: colors.primary, fontWeight: "600" }}>
-            <Ionicons name="share-outline" size={16} color={colors.primary} />
-            {" "}Share Invite
-          </Text>
-        </TouchableOpacity>
-      )}
-    </View>
+    </TouchableOpacity>
   );
 };
 
