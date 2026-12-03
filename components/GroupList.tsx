@@ -177,6 +177,10 @@ function GroupList() {
 				<GroupHeader
 					name={name}
 					subtitle={`${members}${ROLE_LABELS[myRole] ? ` · ${ROLE_LABELS[myRole]}` : ""}`}
+					onActionsPress={() => router.push({
+						pathname: "/GroupActions",
+						params: { id, name, myRole, memberCount }
+					})}
 					onMembersPress={canManage ? () => router.push({ pathname: "/GroupMembers", params: { id, name } }) : undefined}
 				/>
 

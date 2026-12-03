@@ -13,11 +13,15 @@ import { useTheme } from "../hooks/useTheme";
 
 interface GroupHeaderProps {
 	name: string
+	/** What the header shows; the name unless the screen shows the name itself below. */
+	title?: string
 	subtitle?: string
+	/** The group's own actions: its name and icon open them. */
+	onActionsPress?: () => void
 	onMembersPress?: () => void
 }
 
-function GroupHeader({ name, subtitle, onMembersPress }: GroupHeaderProps) {
+function GroupHeader({ name, title, subtitle, onActionsPress, onMembersPress }: GroupHeaderProps) {
 
 	const { colors } = useTheme();
 	const groupsStyles = createGroupsStyles(colors);
@@ -36,14 +40,25 @@ function GroupHeader({ name, subtitle, onMembersPress }: GroupHeaderProps) {
 					<Ionicons name="chevron-back-outline" size={22} color={colors.text} />
 				</TouchableOpacity>
 
-				<LinearGradient colors={colors.gradients.primary} style={groupsStyles.groupHeaderIcon}>
-					<Ionicons name="cart-outline" size={22} color="#ffffff" />
-				</LinearGradient>
+				{/* US 06 / US 08 / US 09: the group itself opens what can be done to it, which is the
+				    only place a regular member can reach, since the members screen is for managers */}
+				<TouchableOpacity
+					style={groupsStyles.groupHeaderTitleButton}
+					activeOpacity={0.8}
+					onPress={onActionsPress}
+					disabled={!onActionsPress}
+					accessibilityRole="button"
+					accessibilityLabel={`${name}. Opens what you can do with this group.`}
+				>
+					<LinearGradient colors={colors.gradients.primary} style={groupsStyles.groupHeaderIcon}>
+						<Ionicons name="cart-outline" size={22} color="#ffffff" />
+					</LinearGradient>
 
-				<View style={groupsStyles.groupHeaderText}>
-					<Text style={groupsStyles.groupHeaderTitle} numberOfLines={1}>{name}</Text>
-					{!!subtitle && <Text style={groupsStyles.groupHeaderSubtitle} numberOfLines={1}>{subtitle}</Text>}
-				</View>
+					<View style={groupsStyles.groupHeaderText}>
+						<Text style={groupsStyles.groupHeaderTitle} numberOfLines={1}>{title ?? name}</Text>
+						{!!subtitle && <Text style={groupsStyles.groupHeaderSubtitle} numberOfLines={1}>{subtitle}</Text>}
+					</View>
+				</TouchableOpacity>
 
 				{onMembersPress && (
 					<TouchableOpacity

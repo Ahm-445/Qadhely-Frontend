@@ -14,7 +14,8 @@ import { isGroupManager, useGroup } from "../../../../hooks/useGroup";
 // The tab holds the two steps of adding an item: the search, and then the picked item's form.
 // The search stays mounted (hidden) behind the form, so backing out or adding an item returns to
 // the same results.
-// Telegram add items: while the search is empty, a shortcut opens the Qadhely bot instead.
+// Telegram add items is not here: it is one of the group's actions, in GroupActions, because an admin
+// should find it in the same place as the rest and not only on this tab.
 
 function AddItemsTab() {
 
@@ -28,7 +29,7 @@ function AddItemsTab() {
 		<>
 
 			<View style={{ flex: 1, display: pickedItemId === null ? "flex" : "none" }}>
-				<AddItemSearch onPickItem={setPickedItemId} showTelegramShortcut />
+				<AddItemSearch onPickItem={setPickedItemId} />
 			</View>
 
 			{pickedItemId !== null && (

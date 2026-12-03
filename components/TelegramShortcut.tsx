@@ -49,8 +49,10 @@ function TelegramShortcut({ groupName }: TelegramShortcutProps) {
 		>
 			<LinearGradient colors={colors.gradients.surface} style={groupsStyles.telegramCard}>
 
-				<LinearGradient colors={colors.gradients.blue} style={groupsStyles.groupIcon}>
-					<Ionicons name="paper-plane-outline" size={22} color="#ffffff" />
+				{/* Telegram's own blue with the paper plane filled: this icon set has no brand
+				    glyph, and the colour alone still says Telegram */}
+				<LinearGradient colors={["#2AABEE", "#229ED9"]} style={groupsStyles.groupIcon}>
+					<Ionicons name="paper-plane" size={22} color="#ffffff" />
 				</LinearGradient>
 
 				<View style={groupsStyles.groupTextContainer}>

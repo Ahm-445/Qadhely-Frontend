@@ -30,6 +30,8 @@ export default function RootLayout() {
 						<Stack.Screen name="CreateGroup" />
 						<Stack.Screen name="group/(tabs)" />
 						<Stack.Screen name="GroupMembers" />
+						{/* US 06 / US 08 / US 09: everything a member can do to the group, opened from its header */}
+						<Stack.Screen name="GroupActions" />
 						{/* US 06: the screen the shared link opens in the app */}
 						<Stack.Screen name="join/[token]" />
 

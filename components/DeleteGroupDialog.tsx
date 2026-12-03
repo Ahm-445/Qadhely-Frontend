@@ -14,10 +14,14 @@ import type { Group } from "../hooks/useGroups";
 //        "Delete group" is enabled. No OTP is needed for this action.
 // AC-01: on success the group is gone for every member; Home reloads its list.
 
+// the dialog only reads these three, so a screen that has the group's details as route params can
+// open it without loading the whole group
+export type DeleteableGroup = Pick<Group, "id" | "name" | "memberCount">;
+
 interface DeleteGroupDialogProps {
-	group: Group | null       // the group to delete; null keeps the dialog closed
+	group: DeleteableGroup | null       // the group to delete; null keeps the dialog closed
 	onClose: () => void
-	onDeleted: (group: Group) => void
+	onDeleted: (group: DeleteableGroup) => void
 }
 
 

@@ -957,6 +957,84 @@ export const createGroupsStyles = (colors: ColorScheme) => {
 			height: 68,
 			marginRight: 14,
 		},
+
+		/* ------------------------------ group actions ------------------------------ */
+		// the group's name in its header opens this screen
+		groupHeaderTitleButton: {
+			flex: 1,
+			flexDirection: "row",
+			alignItems: "center",
+		},
+		// the group's name is the title of the actions screen, above everything on it
+		actionsHeader: {
+			paddingHorizontal: 24,
+			paddingTop: 8,
+			gap: 2,
+		},
+		actionsTitle: {
+			fontSize: 26,
+			fontWeight: "800",
+			letterSpacing: -0.5,
+			color: colors.text,
+		},
+		actionsRole: {
+			fontSize: 14,
+			fontWeight: "600",
+			color: colors.textMuted,
+		},
+		actionsSection: {
+			paddingHorizontal: 24,
+			marginTop: 20,
+			gap: 12,
+		},
+		// two side by side, with no corner at all: the radius is half the height
+		actionsRoundRow: {
+			flexDirection: "row",
+			gap: 12,
+		},
+		actionsRoundButton: {
+			flex: 1,
+			height: 52,
+			borderRadius: 26,
+			flexDirection: "row",
+			alignItems: "center",
+			justifyContent: "center",
+			gap: 6,
+			paddingHorizontal: 8,
+		},
+		// small, and allowed to wrap onto a second line: the two labels are long for a
+		// half-width round button and used to run over each other
+		actionsRoundText: {
+			color: "#ffffff",
+			fontSize: 12,
+			fontWeight: "700",
+			textAlign: "center",
+			flexShrink: 1,
+		},
+		actionsDisabled: {
+			opacity: 0.4,
+		},
+		actionsNote: {
+			fontSize: 13,
+			fontWeight: "500",
+			marginTop: 8,
+			color: colors.textMuted,
+		},
+		actionsAction: {
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 10,
+			paddingVertical: 16,
+			paddingHorizontal: 16,
+			borderRadius: 14,
+			borderWidth: 1,
+			borderColor: colors.border,
+		},
+		actionsActionText: {
+			flex: 1,
+			fontSize: 16,
+			fontWeight: "600",
+		},
 	});
 
 	return styles;
