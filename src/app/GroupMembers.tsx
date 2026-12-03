@@ -1,7 +1,7 @@
 import { createGroupsStyles } from "@/assets/styles/groups.styles";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, RefreshControl, Share, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -9,6 +9,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AddMembersModal from "../../components/AddMembersModal";
 import { ROLE_LABELS } from "../../components/GroupCard";
 import GroupHeader from "../../components/GroupHeader";
+import LeaveGroupDialog, { type LeavableGroup } from "../../components/LeaveGroupDialog";
 import useGroups, { GroupMember } from "../../hooks/useGroups";
 import { useTheme } from "../../hooks/useTheme";
 
@@ -18,6 +19,8 @@ import { useTheme } from "../../hooks/useTheme";
 // and on pull-to-refresh. AC-03: the backend refuses regular members (403); Group.tsx also
 // hides the icon that opens this screen from them.
 // "Add members": By contact (AddMembersModal) or By invite link (shared like on Home).
+// US 09 — "Leave group" under the list; after leaving, the app goes back to Home.
+// US 10 — admins see "Make admin" on regular members; it asks for confirmation (AC-02), then reloads.
 
 type MembersParams = {
 	id: string
@@ -31,7 +34,7 @@ function GroupMembers() {
 	const groupsStyles = createGroupsStyles(colors);
 
 	const { id, name } = useLocalSearchParams<MembersParams>();
-	const { getGroupMembers, generateGroupInvite } = useGroups();
+	const { getGroupMembers, generateGroupInvite, promoteMember } = useGroups();
 
 	const [members, setMembers] = useState<GroupMember[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -39,6 +42,12 @@ function GroupMembers() {
 	const [error, setError] = useState("");
 	const [pickerOpen, setPickerOpen] = useState(false);
 	const [sharing, setSharing] = useState(false);
+	const [groupToLeave, setGroupToLeave] = useState<LeavableGroup | null>(null);
+	const [promotingId, setPromotingId] = useState<string | null>(null);
+
+	// US 09: my role, from the members list
+	const me = members.find((m) => m.isMe);
+	const iAmAdmin = me?.role === "creator" || me?.role === "admin";
 
 
 	const load = useCallback(async () => {
@@ -88,6 +97,29 @@ function GroupMembers() {
 	};
 
 
+	// US 10
+	const promote = async (member: GroupMember) => {
+		if (!id) return;
+
+		setPromotingId(member.id);
+		const result = await promoteMember(id, member.id);
+		setPromotingId(null);
+
+		if (!result.success) {
+			Alert.alert("Could not make admin", result.error);
+		}
+
+		load();
+	};
+
+	const confirmPromote = (member: GroupMember) => {
+		Alert.alert("Make admin", `Make ${member.handleName} an admin of this group? They will be able to manage the list and its members.`, [
+			{ text: "Cancel", style: "cancel" },
+			{ text: "Make admin", onPress: () => promote(member) },
+		]);
+	};
+
+
 	const roleColor = (role: GroupMember["role"]) =>
 		role === "creator" ? colors.success : role === "admin" ? colors.primary : colors.textMuted;
 
@@ -113,6 +145,23 @@ function GroupMembers() {
 				</Text>
 				{!!joined(item.joinedAt) && <Text style={groupsStyles.memberSub}>{joined(item.joinedAt)}</Text>}
 			</View>
+
+			{iAmAdmin && item.role === "member" && (
+				<TouchableOpacity
+					style={[groupsStyles.roleBadge, { borderColor: colors.primary, marginRight: 8 }]}
+					activeOpacity={0.8}
+					disabled={promotingId !== null}
+					onPress={() => confirmPromote(item)}
+					accessibilityRole="button"
+					accessibilityLabel={`Make ${item.handleName} an admin`}
+				>
+					{promotingId === item.id ? (
+						<ActivityIndicator size="small" color={colors.primary} />
+					) : (
+						<Text style={[groupsStyles.roleBadgeText, { color: colors.primary }]}>Make admin</Text>
+					)}
+				</TouchableOpacity>
+			)}
 
 			<View style={[groupsStyles.roleBadge, { borderColor: roleColor(item.role) }]}>
 				<Text style={[groupsStyles.roleBadgeText, { color: roleColor(item.role) }]}>{ROLE_LABELS[item.role]}</Text>
@@ -188,6 +237,17 @@ function GroupMembers() {
 						}
 						ListHeaderComponent={<Text style={[groupsStyles.sectionTitle, { marginTop: 20 }]}>Members</Text>}
 						ListEmptyComponent={<Text style={groupsStyles.sectionEmpty}>No members found.</Text>}
+						ListFooterComponent={me && id ? (
+							<TouchableOpacity
+								style={[groupsStyles.addMembersButton, { borderColor: colors.danger, marginTop: 24, flex: 0 }]}
+								activeOpacity={0.8}
+								onPress={() => setGroupToLeave({ id, name: name || "this group", myRole: me.role })}
+								accessibilityRole="button"
+							>
+								<Ionicons name="exit-outline" size={18} color={colors.danger} />
+								<Text style={[groupsStyles.addMembersButtonText, { color: colors.danger }]}>Leave group</Text>
+							</TouchableOpacity>
+						) : undefined}
 					/>
 				)}
 
@@ -197,6 +257,12 @@ function GroupMembers() {
 					memberIds={members.map((m) => m.id)}
 					onClose={() => setPickerOpen(false)}
 					onAdded={load}
+				/>
+
+				<LeaveGroupDialog
+					group={groupToLeave}
+					onClose={() => setGroupToLeave(null)}
+					onLeft={() => { setGroupToLeave(null); router.dismissTo("/Home"); }}
 				/>
 
 			</SafeAreaView>
