@@ -32,7 +32,7 @@ for (const extension of [".ts", ".tsx"]) {
 	};
 }
 
-const { notificationHref, ITEMS_ADDED_NOTIFICATION, LIST_COMPLETED_NOTIFICATION, ITEM_NOT_FOUND_NOTIFICATION } = require(resolve(root, "utils/notificationHref.ts"));
+const { notificationHref, ITEMS_ADDED_NOTIFICATION, LIST_COMPLETED_NOTIFICATION, ITEM_NOT_FOUND_NOTIFICATION, ITEM_REMOVED_NOTIFICATION, ITEM_MODIFIED_NOTIFICATION } = require(resolve(root, "utils/notificationHref.ts"));
 const { groupEntryHref } = require(resolve(root, "hooks/useGroup.tsx"));
 
 
@@ -131,7 +131,7 @@ for (const [label, data] of [
 	});
 }
 
-for (const type of [undefined, null, "", "item_removed", "item_modified", "ITEMS_ADDED", 5]) {
+for (const type of [undefined, null, "", "item_deleted", "ITEMS_ADDED", 5]) {
 	test(`malformed: type ${JSON.stringify(type) ?? "missing"} is ignored`, () => {
 		assert.equal(notificationHref({ ...backendPayload, type }), null);
 	});
@@ -206,7 +206,7 @@ for (const groupId of [undefined, null, "", 123, "short", "665f1c2a9b1e8a0012345
 	});
 }
 
-for (const type of ["list_complete", "LIST_COMPLETED", "list-completed", "completed", " list_completed", "item_removed", 5, null]) {
+for (const type of ["list_complete", "LIST_COMPLETED", "list-completed", "completed", " list_completed", "item_deleted", 5, null]) {
 	test(`other notification types are still ignored: ${JSON.stringify(type)}`, () => {
 		assert.equal(notificationHref({ ...completedPayload, type }), null);
 	});
@@ -234,6 +234,26 @@ test("an item-not-found notification opens the group's list, with the group, rol
 		params: { id: GROUP_ID, name: "Family groceries", myRole: "admin", memberCount: "3" },
 	});
 });
+
+// US 19, US 20 — "item removed" and "item modified" open the group too
+
+for (const [type, constant] of [["item_removed", ITEM_REMOVED_NOTIFICATION], ["item_modified", ITEM_MODIFIED_NOTIFICATION]]) {
+	test(`the ${type} type matches the one the backend sends`, () => {
+		assert.equal(constant, type);
+	});
+
+	test(`an ${type} notification opens the group's list, with the group, role and member count`, () => {
+		assert.deepEqual(notificationHref({ ...backendPayload, type, itemId: "665f1c2a9b1e8a0087654321", itemName: "Fresh milk" }), {
+			pathname: "/group/list",
+			params: { id: GROUP_ID, name: "Family groceries", myRole: "admin", memberCount: "4" },
+		});
+	});
+
+	test(`${type}: a malformed group id is ignored`, () => {
+		assert.equal(notificationHref({ ...backendPayload, type, groupId: "../Home" }), null);
+	});
+}
+
 
 test("item not found: a malformed group id is ignored", () => {
 	assert.equal(notificationHref({ ...notFoundPayload, groupId: "../Home" }), null);

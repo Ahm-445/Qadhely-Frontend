@@ -16,15 +16,21 @@ import { groupEntryHref } from "../hooks/useGroup";
 //
 // US 17 — the "item not found" notification carries the same group data with type
 // "item_not_found", and opens the same group screen, where the item is marked.
+//
+// US 19, US 20 — "item removed" and "item modified" carry the same group data and open the group too.
 
 export const ITEMS_ADDED_NOTIFICATION = "items_added";
 export const LIST_COMPLETED_NOTIFICATION = "list_completed";
 export const ITEM_NOT_FOUND_NOTIFICATION = "item_not_found";
+export const ITEM_REMOVED_NOTIFICATION = "item_removed";
+export const ITEM_MODIFIED_NOTIFICATION = "item_modified";
 
 const GROUP_NOTIFICATION_TYPES: unknown[] = [
 	ITEMS_ADDED_NOTIFICATION,
 	LIST_COMPLETED_NOTIFICATION,
 	ITEM_NOT_FOUND_NOTIFICATION,
+	ITEM_REMOVED_NOTIFICATION,
+	ITEM_MODIFIED_NOTIFICATION,
 ];
 
 // a MongoDB ObjectId, which is what the backend uses for a group id
