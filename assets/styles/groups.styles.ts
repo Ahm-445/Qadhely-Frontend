@@ -1035,6 +1035,46 @@ export const createGroupsStyles = (colors: ColorScheme) => {
 			fontSize: 16,
 			fontWeight: "600",
 		},
+		// US 31 - one saved list on the picker screen
+		savedListCard: {
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 12,
+			paddingVertical: 16,
+			paddingHorizontal: 16,
+			borderRadius: 16,
+			marginBottom: 12,
+			borderWidth: 1,
+			borderColor: colors.border,
+		},
+		savedListText: {
+			flex: 1,
+			gap: 4,
+		},
+		savedListName: {
+			fontSize: 16,
+			fontWeight: "700",
+			color: colors.text,
+		},
+		savedListMeta: {
+			fontSize: 13,
+			fontWeight: "500",
+			color: colors.textMuted,
+		},
+		// US 31 AC-5 - the line above the rows being reviewed
+		reviewHint: {
+			fontSize: 13,
+			fontWeight: "500",
+			color: colors.textMuted,
+			marginBottom: 12,
+		},
+		// the single button that puts the list back, held under the rows
+		reviewFooter: {
+			paddingHorizontal: 24,
+			paddingTop: 12,
+			paddingBottom: 20,
+			gap: 8,
+		},
 	});
 
 	return styles;

@@ -1,8 +1,8 @@
 import { createGroupsStyles } from "@/assets/styles/groups.styles";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
 import { StatusBar, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -10,7 +10,9 @@ import DeleteGroupDialog, { type DeleteableGroup } from "../../components/Delete
 import { ROLE_LABELS } from "../../components/GroupCard";
 import GroupHeader from "../../components/GroupHeader";
 import LeaveGroupDialog, { type LeavableGroup } from "../../components/LeaveGroupDialog";
+import SaveListDialog from "../../components/SaveListDialog";
 import TelegramShortcut from "../../components/TelegramShortcut";
+import useGroups from "../../hooks/useGroups";
 import { useTheme } from "../../hooks/useTheme";
 
 
@@ -20,8 +22,9 @@ import { useTheme } from "../../hooks/useTheme";
 // because a regular member cannot open that screen and still has to be able to leave. Both ask first.
 // Telegram add items lives here rather than on the "Add items" tab, which only managers see, so it is
 // in the same place as the rest of the group's actions.
+// US 31: the two saved-list buttons are the way into keeping the active list under a name, and putting a
+// saved one back on it. Saving is muted until the list is known to hold something.
 // The Group Creator sees all of it, an admin all but Delete, and a regular member only Leave.
-// The two saved-list buttons are not active yet: they are shown so the place for them is settled.
 
 type ActionsParams = {
 	id: string
@@ -38,12 +41,26 @@ function GroupActions() {
 
 	const { id, name, myRole, memberCount } = useLocalSearchParams<ActionsParams>();
 
+	const { getItems } = useGroups();
+
 	const [groupToLeave, setGroupToLeave] = useState<LeavableGroup | null>(null);
 	const [groupToDelete, setGroupToDelete] = useState<DeleteableGroup | null>(null);
+	const [saveOpen, setSaveOpen] = useState(false);
+	const [savedName, setSavedName] = useState("");
+
+	// null until the list is read: the button stays usable while it is unknown, and the server
+	// answers for itself (LIST_EMPTY), so an unreadable list never hides the action
+	const [itemCount, setItemCount] = useState<number | null>(null);
+	const [listUnreadable, setListUnreadable] = useState(false);
 
 	// the same rules as the tabs and the long press menu: a member only leaves
 	const canManage = myRole === "creator" || myRole === "admin";
 	const isCreator = myRole === "creator";
+
+	// AC-1: muted until the list is known to have something on it. A replaced row is history,
+	// not something to save, so it does not count. Muted by default, so the moment the screen takes
+	// to read the list cannot be tapped either.
+	const canSave = itemCount !== null && itemCount > 0;
 
 	// the two dialogs read only these, so the group's route params are enough
 	const leavable: LeavableGroup = { id, name: name || "this group", myRole };
@@ -51,6 +68,30 @@ function GroupActions() {
 
 	// the group is gone for this person, so the group's own screens go too: Home is below them
 	const goHome = () => router.dismissTo("/Home");
+
+
+	// read the list so the Save button knows whether there is anything to save
+	useFocusEffect(
+		useCallback(() => {
+
+			let live = true;
+
+			getItems(id).then((result) => {
+				if (!live) return;
+
+				// muted by default, so a list that cannot be read says why rather than leaving
+				// the button dead without a word
+				setListUnreadable(!result.success);
+
+				setItemCount(result.success
+					? result.data.items.filter((item) => item.status !== "replaced").length
+					: null);
+			});
+
+			return () => { live = false; };
+
+		}, [id, getItems])
+	);
 
 
 	return (
@@ -77,37 +118,58 @@ function GroupActions() {
 
 				</View>
 
-				<View style={groupsStyles.actionsSection}>
+				{/* US 31: saving and reordering are the managers' actions, so a member sees neither */}
+				{canManage && (
+					<View style={groupsStyles.actionsSection}>
 
-					<View style={groupsStyles.actionsRoundRow}>
+						<View style={groupsStyles.actionsRoundRow}>
 
-						<TouchableOpacity
-							style={[groupsStyles.actionsRoundButton, { backgroundColor: colors.success }, groupsStyles.actionsDisabled]}
-							activeOpacity={0.8}
-							disabled
-							accessibilityRole="button"
-							accessibilityState={{ disabled: true }}
-						>
-							<Ionicons name="save-outline" size={15} color="#ffffff" />
-							<Text style={groupsStyles.actionsRoundText} numberOfLines={2}>Save current list</Text>
-						</TouchableOpacity>
+							{/* AC-1: the active list is kept under a name, and an empty list has nothing to
+							    keep, so the button is muted until there is something on it */}
+							<TouchableOpacity
+								style={[groupsStyles.actionsRoundButton, { backgroundColor: colors.success }, !canSave && groupsStyles.actionsDisabled]}
+								activeOpacity={0.8}
+								disabled={!canSave}
+								onPress={() => setSaveOpen(true)}
+								accessibilityRole="button"
+								accessibilityLabel="Save current list"
+								accessibilityState={{ disabled: !canSave }}
+							>
+								<Ionicons name="save-outline" size={15} color="#ffffff" />
+								<Text style={groupsStyles.actionsRoundText} numberOfLines={2}>Save current list</Text>
+							</TouchableOpacity>
 
-						<TouchableOpacity
-							style={[groupsStyles.actionsRoundButton, { backgroundColor: colors.primary }, groupsStyles.actionsDisabled]}
-							activeOpacity={0.8}
-							disabled
-							accessibilityRole="button"
-							accessibilityState={{ disabled: true }}
-						>
-							<Ionicons name="reorder-three-outline" size={15} color="#ffffff" />
-							<Text style={groupsStyles.actionsRoundText} numberOfLines={2}>Reorder saved list</Text>
-						</TouchableOpacity>
+							{/* AC-2: pick a saved list, review it, then one button puts it back */}
+							<TouchableOpacity
+								style={[groupsStyles.actionsRoundButton, { backgroundColor: colors.primary }]}
+								activeOpacity={0.8}
+								onPress={() => router.push({
+									pathname: "/SavedLists",
+									params: { id, name, myRole, memberCount }
+								})}
+								accessibilityRole="button"
+								accessibilityLabel="Reorder saved list"
+							>
+								<Ionicons name="reorder-three-outline" size={15} color="#ffffff" />
+								<Text style={groupsStyles.actionsRoundText} numberOfLines={2}>Reorder saved list</Text>
+							</TouchableOpacity>
+
+						</View>
+
+						{!!savedName && (
+							<Text style={groupsStyles.actionsNote}>Saved as &quot;{savedName}&quot;. Reorder saved list has it.</Text>
+						)}
+
+						{itemCount === 0 && (
+							<Text style={groupsStyles.actionsNote}>Add an item to the list first, then it can be saved.</Text>
+						)}
+
+						{listUnreadable && (
+							<Text style={groupsStyles.actionsNote}>The list could not be read, so saving is off.</Text>
+						)}
 
 					</View>
-
-					<Text style={groupsStyles.actionsNote}>Saving the list is not available yet.</Text>
-
-				</View>
+				)}
 
 				{/* US 25: the bot adds items on the go, which only managers may do */}
 				{canManage && (
@@ -145,6 +207,13 @@ function GroupActions() {
 					)}
 
 				</View>
+
+				<SaveListDialog
+					groupId={id}
+					visible={saveOpen}
+					onClose={() => setSaveOpen(false)}
+					onSaved={(savedList) => { setSaveOpen(false); setSavedName(savedList.name); }}
+				/>
 
 				<LeaveGroupDialog
 					group={groupToLeave}

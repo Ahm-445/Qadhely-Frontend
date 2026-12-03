@@ -84,8 +84,9 @@ export interface Suggestion {
 	suggestedUnit: Unit
 }
 
-// code: the backend's error code when it sent one (e.g. US 09's LEAVE_DELETES_GROUP)
-type Result<T> = { success: true; data: T } | { success: false; error: string; code?: string };
+// the answer of every call: `code` is the backend error code when it sent one
+// (US 09 LEAVE_DELETES_GROUP, US 31 NAME_TAKEN, ...)
+export type Result<T> = { success: true; data: T } | { success: false; error: string; code?: string };
 
 
 
@@ -100,7 +101,8 @@ async function getToken(): Promise<string | null> {
 }
 
 
-async function request<T>(path: string, method: "GET" | "POST" | "PATCH" | "DELETE", body?: unknown): Promise<Result<T>> {
+// exported so the saved-list hook sends its calls the same way: same token, same 401 handling
+export async function request<T>(path: string, method: "GET" | "POST" | "PATCH" | "DELETE", body?: unknown): Promise<Result<T>> {
 	try {
 		const token = await getToken();
 

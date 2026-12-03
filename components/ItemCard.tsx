@@ -19,16 +19,26 @@ import { listItemName } from "../services/catalog";
 
 export type ItemStatus = "found" | "notFound";
 
+// US 31: the fields this card draws, so a row of a saved list (which is not on the active
+// list yet) is shown with the same card as the list rows are
+export type ItemCardItem = Pick<ListItem,
+	"catalogItem" | "catalogItemId" | "customName" | "customImage" | "customStore" |
+	"quantity" | "unit" | "status"
+> & {
+	replacementText?: string | null	// only a row of the active list can have one
+};
+
 type ItemCardProps = {
-	item: ListItem
+	item: ItemCardItem
 	canManage: boolean
+	showStatus?: boolean	// US 31: a row being reviewed has no status to mark yet
 	onStatusChange: (status: ItemStatus) => void
 	onEdit: () => void
 	onRemove: () => void
 }
 
 
-function ItemCard({ item, canManage, onStatusChange, onEdit, onRemove }: ItemCardProps) {
+function ItemCard({ item, canManage, showStatus = true, onStatusChange, onEdit, onRemove }: ItemCardProps) {
 
 	const { colors } = useTheme();
 	const groupsStyles = createGroupsStyles(colors);
@@ -92,7 +102,7 @@ function ItemCard({ item, canManage, onStatusChange, onEdit, onRemove }: ItemCar
 
 			</View>
 
-			{!replaced && <View style={groupsStyles.listItemStatusActions}>
+			{!replaced && showStatus && <View style={groupsStyles.listItemStatusActions}>
 
 				<TouchableOpacity
 					style={[groupsStyles.listItemStatusButton, status === "notFound" && { borderColor: colors.danger, backgroundColor: colors.danger }]}
