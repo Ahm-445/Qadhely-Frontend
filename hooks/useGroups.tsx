@@ -29,6 +29,9 @@ export interface MyGroups {
 }
 
 // US 30 — one row of GET /api/groups/:groupId/members
+// US 09: what leaving did — the user left; the creator left and an admin took over; or the group was deleted
+export type LeaveOutcome = "left" | "left_creator_transferred" | "group_deleted";
+
 export interface GroupMember {
 	id: string
 	handleName: string
@@ -80,7 +83,8 @@ export interface Suggestion {
 	suggestedUnit: Unit
 }
 
-type Result<T> = { success: true; data: T } | { success: false; error: string };
+// code: the backend's error code when it sent one (e.g. US 09's LEAVE_DELETES_GROUP)
+type Result<T> = { success: true; data: T } | { success: false; error: string; code?: string };
 
 
 
@@ -111,7 +115,8 @@ async function request<T>(path: string, method: "GET" | "POST" | "PATCH" | "DELE
 		const data = await response.json().catch(() => ({}));
 
 		if (!response.ok) {
-			throw new Error(data.error || `HTTP ${response.status}`);
+			console.error(data.error || `HTTP ${response.status}`);
+			return { success: false, error: data.error || `HTTP ${response.status}`, code: typeof data.code === "string" ? data.code : undefined };
 		}
 
 		return { success: true, data };
@@ -307,7 +312,17 @@ function useGroups() {
 		);
 	}, []);
 
-	return { groups, loading, fetchGroups, createGroup, getRegisteredContacts, generateGroupInvite, joinGroupByInvite, getGroupMembers, addGroupMember, addListItem, getItems, getSuggestions, removeListItem, updateListItem, deleteGroup, setItemStatus, replaceListItem, completeList };
+	// US 09 — POST /api/groups/:groupId/leave. acknowledgeDeletion is needed only when the Group Creator
+	// is the only admin (leaving deletes the group); without it the backend answers LEAVE_DELETES_GROUP.
+	const leaveGroup = useCallback(async (groupId: string, acknowledgeDeletion = false) => {
+		return request<{ message: string; groupId: string; outcome: LeaveOutcome; newCreatorId?: string }>(
+			`/api/groups/${groupId}/leave`,
+			"POST",
+			acknowledgeDeletion ? { confirmed: true, acknowledgeDeletion: true } : { confirmed: true }
+		);
+	}, []);
+
+	return { groups, loading, fetchGroups, createGroup, getRegisteredContacts, generateGroupInvite, joinGroupByInvite, getGroupMembers, addGroupMember, addListItem, getItems, getSuggestions, removeListItem, updateListItem, deleteGroup, leaveGroup, setItemStatus, replaceListItem, completeList };
 }
 
 

@@ -3,12 +3,14 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Platform, RefreshControl, SectionList, Share, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, RefreshControl, SectionList, Share, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import DeleteGroupDialog from "../../components/DeleteGroupDialog";
 import GroupCard from "../../components/GroupCard";
+import GroupOptionsDialog from "../../components/GroupOptionsDialog";
 import HomeHeader from "../../components/HomeHeader";
+import LeaveGroupDialog from "../../components/LeaveGroupDialog";
 import { groupEntryHref } from "../../hooks/useGroup";
 import type { Group } from "../../hooks/useGroups";
 import useGroups from "../../hooks/useGroups";
@@ -19,6 +21,7 @@ import { useTheme } from "../../hooks/useTheme";
 // US 07 — AC-01: every group the user is a member of, split into
 // "Created Groups" (creator) and "Shared Groups" (admin / member); tap one to open it.
 // US 08 — long press a group you created to delete it (with an irreversible-action confirmation).
+// US 09 — long press any group to leave it; the Group Creator gets "Leave group" and "Delete group".
 
 function Home() {
 
@@ -29,8 +32,10 @@ function Home() {
 	const [error, setError] = useState("");
 	const [refreshing, setRefreshing] = useState(false);
 
-	// US 08: the group whose delete dialog is open
+	// US 08 / US 09: the long-pressed group (options), and the group whose delete or leave dialog is open
+	const [groupOptions, setGroupOptions] = useState<Group | null>(null);
 	const [groupToDelete, setGroupToDelete] = useState<Group | null>(null);
+	const [groupToLeave, setGroupToLeave] = useState<Group | null>(null);
 
 const handleShareInvite = async (group: Group) => {
   const result = await generateGroupInvite(group.id);
@@ -45,16 +50,8 @@ const handleShareInvite = async (group: Group) => {
   });
 };
 
-	// US 08: only the Group Creator can delete; anyone else is told why nothing happens
-	const handleLongPress = (group: Group) => {
-		if (group.myRole === "creator") {
-			setGroupToDelete(group);
-			return;
-		}
-		const message = "Only the Group Creator can delete this group.";
-		if (Platform.OS === "web") window.alert(message);
-		else Alert.alert("Can't delete group", message);
-	};
+	// US 09: every member can leave; US 08: only the Group Creator also sees "Delete group"
+	const handleLongPress = (group: Group) => setGroupOptions(group);
 
 	const load = useCallback(async () => {
 		const result = await fetchGroups();
@@ -137,10 +134,23 @@ const handleShareInvite = async (group: Group) => {
 					/>
 				)}
 
+				<GroupOptionsDialog
+					group={groupOptions}
+					onClose={() => setGroupOptions(null)}
+					onLeave={(group) => { setGroupOptions(null); setGroupToLeave(group); }}
+					onDelete={(group) => { setGroupOptions(null); setGroupToDelete(group); }}
+				/>
+
 				<DeleteGroupDialog
 					group={groupToDelete}
 					onClose={() => setGroupToDelete(null)}
 					onDeleted={() => { setGroupToDelete(null); load(); }}
+				/>
+
+				<LeaveGroupDialog
+					group={groupToLeave}
+					onClose={() => setGroupToLeave(null)}
+					onLeft={() => { setGroupToLeave(null); load(); }}
 				/>
 
 			</SafeAreaView>
