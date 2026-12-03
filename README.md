@@ -1,56 +1,112 @@
-# Welcome to your Expo app 👋
+# Qadhely — the app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A shared shopping list for a group: everyone adds items, anyone can mark one found,
+and the Group Creator and admins manage the group. Built with Expo SDK 58,
+React Native, and expo-router; the backend is the repo next to this one
+(`Qadhely_Backend`).
 
-## Get started
+## Requirements
 
-1. Install dependencies
+- Node.js and npm
+- The backend running, and a development build of the app on the phone
+  (Expo Go cannot receive a deep link or a push notification, so it is not enough)
 
-   ```bash
-   npm install
-   ```
+## Run it
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+**1. Start the backend** — from `Qadhely_Backend`:
 
 ```bash
-npm run reset-project
+scripts/cold_and_dark.sh            # macOS
+scripts\cold_and_dark.cmd           # Windows
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+It starts the backend, a tunnel, and the Telegram bot, and prints the address it
+gives the app. `--no-bot` leaves the bot alone and `--backend-only` starts the
+backend alone (`-NoBot` / `-BackendOnly` on Windows). `scripts/shutdown.sh` stops
+what it started.
 
-### Other setup steps
+**2. Start the app** — from this repo:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npx expo start --dev-client
+```
 
-## Learn more
+Do not use `--tunnel`: the app then falls back to `10.0.2.2` or `localhost`, which a
+phone cannot reach.
 
-To learn more about developing your project with Expo, look at the following resources:
+## The address the app calls
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+`config/api.ts` picks it in this order:
 
-## Join the community
+1. `EXPO_PUBLIC_API_URL` in `.env`, if set — one address for every device
+2. the computer the app was loaded from, which Expo reports (only the port changes)
+3. `10.0.2.2` on the Android emulator, `localhost` elsewhere
 
-Join our community of developers creating universal apps.
+```bash
+cp .env.example .env
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+`EXPO_PUBLIC_` values are inlined when the app is bundled, so a change needs a
+full reload (shake, then Reload), not a re-render. They are also plain text in the
+app: never put a secret there.
+
+## Sharing a group with a link (US 06)
+
+A Group Creator or an admin generates the link from the app: long-press the group on
+Home, or "By invite link" on the group's members screen. The link carries the
+server's address, so the person it is sent to can open it without the app installed:
+
+```
+https://<the backend's address>/api/groups/join/<48 hex>
+```
+
+What each side does:
+
+| the person | sees |
+|---|---|
+| opens the link in a browser | a page that says only that a shopping list invited them, with "Open in Qadhely" |
+| taps that button | the app opens at `/join/<token>` and joins the group |
+| is not signed in yet | "Sign in to join", then back to the join screen after signing in |
+| is in the group already | "You are already a member", with "Open the list" |
+
+The page is public, because the person it is sent to has no session here, and it
+never joins anyone by itself. It says nothing about the group — not its name, not its
+size — because whoever holds the link can read it and a chat app previews it. The app
+shows the group's name after the join.
+
+`INVITE_LINK_DEV` and `INVITE_LINK_PROD` in the backend's `src/.env` hold the
+address the link starts with, picked by `NODE_ENV`. The backend's scripts write the
+tunnel's address into both `.env` files, so the link and the app agree.
+
+## Other settings
+
+- `EXPO_PUBLIC_TELEGRAM_BOT_USERNAME` in `.env` shows "Add from Telegram" on the
+  Add items tab. Leave it empty to hide that shortcut.
+- Push notifications need a one-time setup, in [PUSH_SETUP.md](PUSH_SETUP.md).
+
+## Checks
+
+```bash
+npx tsc --noEmit
+npx expo lint
+```
+
+`tsc` is clean. `expo lint` currently reports 10 errors in three files that
+predate this work (`AddMembersModal.tsx`, `LoginToReg.tsx`, `OTPScreen.tsx`), so it
+is not clean yet.
+
+```bash
+node scripts/check-public-screens.mjs
+node scripts/check-notification-href.mjs
+```
+
+The first one checks that every screen which sends a signed-out person to Login by
+itself is listed in `PUBLIC_SCREENS` in `components/SessionGuard.tsx`. Without it,
+`SessionGuard` replaces that screen with its own Login: two Logins stack, and an invite
+is lost. That bug shipped once and no test caught it.
+
+## Expo documentation
+
+Expo ships breaking changes every SDK release, so read the matching versioned docs
+rather than answering from memory: [docs.expo.dev](https://docs.expo.dev/versions/latest/)
+and the [file-based routing](https://docs.expo.dev/router/introduction) guide.

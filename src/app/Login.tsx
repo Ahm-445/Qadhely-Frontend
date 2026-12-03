@@ -12,13 +12,17 @@ import LoginInput from "../../components/LoginInput";
 import LoginToReg from "../../components/LoginToReg";
 import OtpScreen from "../../components/OTPScreen";
 
-import { router } from "expo-router";
+import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useState } from "react";
 
 function Login() {
 	
 	const {colors} = useTheme();
 	const {checkPhoneLogin, login} = useAuth();
+
+	// US 06: where to go after signing in, when a shared invite link sent the person here
+	const params = useLocalSearchParams<{ next?: string | string[] }>();
+	const next = Array.isArray(params.next) ? params.next[0] : params.next;
 
 	const loginStyles = createAuthStyles(colors);
 
@@ -57,7 +61,11 @@ function Login() {
 		}
 
 		setIsOtpSent(false);
-		router.replace("/Home");
+
+		// US 06: a shared invite link sends a person here first, so sign in and go back to it.
+		// Only a path is followed, which is the real check: anything else would send the app to
+		// another site. The cast is for the generated route list, which cannot know a path from a URL.
+		router.replace((next && next.startsWith("/") ? next : "/Home") as Href);
   	};
 
 

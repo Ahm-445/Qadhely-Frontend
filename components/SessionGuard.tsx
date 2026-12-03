@@ -8,8 +8,11 @@ import { useAuth } from "../hooks/useAuth";
 // backend rejected it (see services/session.ts). The start screen (src/app/index.tsx) handles launch.
 // Renders nothing.
 
-// screens that work without a session
-const PUBLIC_SCREENS = ["Login", "Register"];
+// screens that work without a session.
+// US 06: the join screen is one of them: it sends the person to Login by itself, and it is the one that
+// knows the invite has to come back with them after signing in. When it was missing here, this guard replaced
+// it with a second Login that had no invite, so the invite was lost and two Logins were stacked.
+const PUBLIC_SCREENS = ["Login", "Register", "join"];
 
 
 export default function SessionGuard() {

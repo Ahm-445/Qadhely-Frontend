@@ -211,9 +211,10 @@ function useGroups() {
 		);
 	};
 
-	// Join a group using an invite token
+	// Join a group using an invite token. `code` is null when it joined, or "ALREADY_MEMBER" when the
+	// person is in the group already: both are 200, so the screen reads the code rather than the message.
 	const joinGroupByInvite = async (inviteToken: string) => {
-		return request<{ message: string; group: Group }>(
+		return request<{ message: string; code: string | null; group: Group }>(
 			`/api/groups/join/${inviteToken}`,
 			"POST"
 		);

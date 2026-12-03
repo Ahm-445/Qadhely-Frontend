@@ -46,7 +46,10 @@ const handleShareInvite = async (group: Group) => {
   }
 
   await Share.share({
-    message: `Join my Qadhely shopping group "${group.name}": ${result.data.inviteLink}`,
+    // the link goes on its own line: a chat app recognises it as a link on its own, and not as
+    // the end of the sentence. `url` is the same link for iOS, which shares it as a link.
+    message: `Join my Qadhely shopping group "${group.name}":\n${result.data.inviteLink}`,
+    url: result.data.inviteLink,
   });
 };
 
