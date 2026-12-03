@@ -20,6 +20,7 @@ import { useTheme } from "../../hooks/useTheme";
 // hides the icon that opens this screen from them.
 // "Add members": By contact (AddMembersModal) or By invite link (shared like on Home).
 // US 09 — "Leave group" under the list; after leaving, the app goes back to Home.
+// US 10 — admins see "Make admin" on regular members; it asks for confirmation (AC-02), then reloads.
 
 type MembersParams = {
 	id: string
@@ -33,7 +34,7 @@ function GroupMembers() {
 	const groupsStyles = createGroupsStyles(colors);
 
 	const { id, name } = useLocalSearchParams<MembersParams>();
-	const { getGroupMembers, generateGroupInvite } = useGroups();
+	const { getGroupMembers, generateGroupInvite, promoteMember } = useGroups();
 
 	const [members, setMembers] = useState<GroupMember[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -42,9 +43,11 @@ function GroupMembers() {
 	const [pickerOpen, setPickerOpen] = useState(false);
 	const [sharing, setSharing] = useState(false);
 	const [groupToLeave, setGroupToLeave] = useState<LeavableGroup | null>(null);
+	const [promotingId, setPromotingId] = useState<string | null>(null);
 
 	// US 09: my role, from the members list
 	const me = members.find((m) => m.isMe);
+	const iAmAdmin = me?.role === "creator" || me?.role === "admin";
 
 
 	const load = useCallback(async () => {
@@ -94,6 +97,29 @@ function GroupMembers() {
 	};
 
 
+	// US 10
+	const promote = async (member: GroupMember) => {
+		if (!id) return;
+
+		setPromotingId(member.id);
+		const result = await promoteMember(id, member.id);
+		setPromotingId(null);
+
+		if (!result.success) {
+			Alert.alert("Could not make admin", result.error);
+		}
+
+		load();
+	};
+
+	const confirmPromote = (member: GroupMember) => {
+		Alert.alert("Make admin", `Make ${member.handleName} an admin of this group? They will be able to manage the list and its members.`, [
+			{ text: "Cancel", style: "cancel" },
+			{ text: "Make admin", onPress: () => promote(member) },
+		]);
+	};
+
+
 	const roleColor = (role: GroupMember["role"]) =>
 		role === "creator" ? colors.success : role === "admin" ? colors.primary : colors.textMuted;
 
@@ -119,6 +145,23 @@ function GroupMembers() {
 				</Text>
 				{!!joined(item.joinedAt) && <Text style={groupsStyles.memberSub}>{joined(item.joinedAt)}</Text>}
 			</View>
+
+			{iAmAdmin && item.role === "member" && (
+				<TouchableOpacity
+					style={[groupsStyles.roleBadge, { borderColor: colors.primary, marginRight: 8 }]}
+					activeOpacity={0.8}
+					disabled={promotingId !== null}
+					onPress={() => confirmPromote(item)}
+					accessibilityRole="button"
+					accessibilityLabel={`Make ${item.handleName} an admin`}
+				>
+					{promotingId === item.id ? (
+						<ActivityIndicator size="small" color={colors.primary} />
+					) : (
+						<Text style={[groupsStyles.roleBadgeText, { color: colors.primary }]}>Make admin</Text>
+					)}
+				</TouchableOpacity>
+			)}
 
 			<View style={[groupsStyles.roleBadge, { borderColor: roleColor(item.role) }]}>
 				<Text style={[groupsStyles.roleBadgeText, { color: roleColor(item.role) }]}>{ROLE_LABELS[item.role]}</Text>

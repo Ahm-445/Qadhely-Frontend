@@ -322,7 +322,16 @@ function useGroups() {
 		);
 	}, []);
 
-	return { groups, loading, fetchGroups, createGroup, getRegisteredContacts, generateGroupInvite, joinGroupByInvite, getGroupMembers, addGroupMember, addListItem, getItems, getSuggestions, removeListItem, updateListItem, deleteGroup, leaveGroup, setItemStatus, replaceListItem, completeList };
+	// US 10 — POST /api/groups/:groupId/members/:memberId/promote (admins only; the app asks for confirmation first)
+	const promoteMember = useCallback(async (groupId: string, memberId: string) => {
+		return request<{ message: string; groupId: string; memberId: string; role: "admin" }>(
+			`/api/groups/${groupId}/members/${memberId}/promote`,
+			"POST",
+			{ confirmed: true }
+		);
+	}, []);
+
+	return { groups, loading, fetchGroups, createGroup, getRegisteredContacts, generateGroupInvite, joinGroupByInvite, getGroupMembers, addGroupMember, promoteMember, addListItem, getItems, getSuggestions, removeListItem, updateListItem, deleteGroup, leaveGroup, setItemStatus, replaceListItem, completeList };
 }
 
 
