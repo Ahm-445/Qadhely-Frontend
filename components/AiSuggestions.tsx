@@ -2,7 +2,7 @@ import { createGroupsStyles } from "@/assets/styles/groups.styles";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, RefreshControl, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -45,31 +45,53 @@ function AiSuggestions() {
 	const [picked, setPicked] = useState<Suggestion | null>(null);
 
 
+	// an answer that arrives after a newer load must be dropped: the tab can be reloaded by the focus
+	// effect, by a pull, and by an added item, and the oldest of those must not win
+	const requestId = useRef(0);
+
 	const load = useCallback(async () => {
 
-		// both together: the suggestions, and the list they are checked against
-		const [suggestionResult, listResult] = await Promise.all([getSuggestions(id), getItems(id)]);
+		requestId.current += 1;
+		const current = requestId.current;
 
-		if (!suggestionResult.success) {
-			setError(suggestionResult.error);
-			setLoading(false);
-			setRefreshing(false);
-			return;
+		try {
+
+			// both together: the suggestions, and the list they are checked against
+			const [suggestionResult, listResult] = await Promise.all([getSuggestions(id), getItems(id)]);
+
+			if (current !== requestId.current) return;
+
+			if (!suggestionResult.success) {
+				setError(suggestionResult.error);
+				return;
+			}
+
+			// the response is typed, not checked: a payload of another shape must show an error, not crash
+			const answered = Array.isArray(suggestionResult.data.suggestions) ? suggestionResult.data.suggestions : [];
+			const listed = listResult.success && Array.isArray(listResult.data.items) ? listResult.data.items : [];
+
+			// a failed list read only costs the second check — the server already left out what was on the list
+			const onList = new Set(listed.map((item) => item.catalogItemId));
+			const shown = answered.filter((suggestion) => suggestion.catalogItem !== null && !onList.has(suggestion.catalogItemId));
+
+			// the Add Item form reads its product from the catalog cache, which a search fills; a suggested
+			// product was never searched for, so it is put there now
+			rememberCatalogItems(shown.map((suggestion) => suggestion.catalogItem));
+
+			setNeedsHistory(suggestionResult.data.code === NOT_ENOUGH_HISTORY);
+			setSuggestions(shown);
+			setError("");
+
+		} catch {
+			// the tab has nothing to show and no way to ask again otherwise, so it says so instead
+			setError("Could not load the suggestions. Try again.");
+		} finally {
+			// the newest load owns the spinner, so an overtaken one leaves it alone
+			if (current === requestId.current) {
+				setLoading(false);
+				setRefreshing(false);
+			}
 		}
-
-		// a failed list read only costs the second check — the server already left out what was on the list
-		const onList = new Set(listResult.success ? listResult.data.items.map((item) => item.catalogItemId) : []);
-		const shown = suggestionResult.data.suggestions.filter((suggestion) => !onList.has(suggestion.catalogItemId));
-
-		// the Add Item form reads its product from the catalog cache, which a search fills; a suggested
-		// product was never searched for, so it is put there now
-		rememberCatalogItems(shown.map((suggestion) => suggestion.catalogItem));
-
-		setNeedsHistory(suggestionResult.data.code === NOT_ENOUGH_HISTORY);
-		setSuggestions(shown);
-		setError("");
-		setLoading(false);
-		setRefreshing(false);
 
 	}, [id, getSuggestions, getItems]);
 
@@ -84,6 +106,15 @@ function AiSuggestions() {
 	// the backend and the app share the unit names, but a value from the server is checked before use
 	const startUnit = (suggestion: Suggestion): Unit =>
 		(UNITS as readonly string[]).includes(suggestion.suggestedUnit) ? suggestion.suggestedUnit : "piece";
+
+
+	// the reload after an add takes a moment, and the product is already on the list by then: it leaves
+	// the screen now, so the stale list cannot offer it a second time
+	const handleAdded = (added: Suggestion) => {
+		setSuggestions((current) => current.filter((suggestion) => suggestion.catalogItemId !== added.catalogItemId));
+		setPicked(null);
+		load();
+	};
 
 
 	const emptyMessage = needsHistory
@@ -173,10 +204,11 @@ function AiSuggestions() {
 
 			{picked !== null && (
 				<AddItemForm
+					key={picked.catalogItemId}
 					itemId={picked.catalogItemId}
 					initialQuantity={String(picked.suggestedQuantity)}
 					initialUnit={startUnit(picked)}
-					onAdded={() => { setPicked(null); load(); }}
+					onAdded={() => handleAdded(picked)}
 					onCancel={() => setPicked(null)}
 				/>
 			)}

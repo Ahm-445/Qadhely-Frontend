@@ -2,7 +2,7 @@ import { createGroupsStyles } from "@/assets/styles/groups.styles";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Alert,
@@ -27,7 +27,7 @@ import {
 	UNIT_LABELS,
 	allowsDecimal,
 	parseQuantity,
-	sanitizeQuantityInput,
+	quantityForUnit,
 	validateQuantity,
 	type Unit
 } from "../utils/quantity";
@@ -70,39 +70,44 @@ function AddItemForm({ itemId, onAdded, onCancel, replacing, initialQuantity = "
 	// US 22 / US 23: the form starts from the item being replaced, else from the suggested amount, else empty
 	const startUnit: Unit = replacing?.unit ?? initialUnit ?? "piece";
 
-	const [quantity, setQuantity] = useState(() => sanitizeQuantityInput(replacing ? String(replacing.quantity) : initialQuantity, startUnit));
+	const [quantity, setQuantity] = useState(() => quantityForUnit(replacing ? String(replacing.quantity) : initialQuantity, startUnit));
 	const [unit, setUnit] = useState<Unit>(startUnit);
 	const [unitPickerOpen, setUnitPickerOpen] = useState(false);
 	const [quantityFocused, setQuantityFocused] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
+	// `saving` only reaches the button on the next render, and two taps can land before that:
+	// the ref is what stops the second POST, which the server would accept as a second row
+	const savingRef = useRef(false);
+
 	const quantityError = validateQuantity(quantity, unit);
 	const canAdd = item !== null && quantityError === null && !saving;
 
 
 	const handleQuantityChange = (text: string) => {
-		setQuantity(sanitizeQuantityInput(text, unit));
+		setQuantity(quantityForUnit(text, unit));
 		setError(null);
 	};
 
 
-	// AC-03: the unit decides whether a decimal point is allowed, so a quantity already typed is
-	// re-checked against the new unit instead of being sent as it stands.
+	// AC-03: the unit decides whether a decimal point is allowed, so a quantity already typed or
+	// suggested is re-checked against the new unit instead of being sent as it stands.
 	const handleUnitChange = (next: Unit) => {
 		setUnitPickerOpen(false);
-		setQuantity((current) => sanitizeQuantityInput(current, next));
+		setQuantity((current) => quantityForUnit(current, next));
 		setUnit(next);
 		setError(null);
 	};
 
 
 	const handleAdd = async () => {
-		if (!canAdd) return;
+		if (savingRef.current || !canAdd) return;
 
 		const value = parseQuantity(quantity, unit);
 		if (value === null) return;
 
+		savingRef.current = true;
 		setSaving(true);
 		setError(null);
 
@@ -111,6 +116,7 @@ function AddItemForm({ itemId, onAdded, onCancel, replacing, initialQuantity = "
 			? await replaceListItem(groupId, replacing.id, change)
 			: await addListItem(groupId, change);
 
+		savingRef.current = false;
 		setSaving(false);
 
 		if (!result.success) {
@@ -225,7 +231,7 @@ function AddItemForm({ itemId, onAdded, onCancel, replacing, initialQuantity = "
 								placeholder="0"
 								placeholderTextColor={colors.textMuted}
 								keyboardType={allowsDecimal(unit) ? "decimal-pad" : "number-pad"}
-								inputMode="decimal"
+								inputMode={allowsDecimal(unit) ? "decimal" : "numeric"}
 								returnKeyType="done"
 								editable={!saving}
 								accessibilityLabel={`Quantity in ${UNIT_LABELS[unit].toLowerCase()}`}

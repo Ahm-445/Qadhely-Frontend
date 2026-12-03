@@ -13,12 +13,6 @@ import { UNITS, UNIT_LABELS, allowsDecimal, sanitizeQuantityInput, validateQuant
 // AC-03: Cancel changes nothing.
 // AC-04: an invalid quantity, here or from the server, shows a message and lets the admin fix it or cancel.
 
-// an Arabic keyboard can type ٣ or ٫, which sanitizeQuantityInput would drop
-function toLatinDigits(text: string): string {
-	return text.replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660)).replace(/[,٫]/g, ".");
-}
-
-
 type EditItemModalProps = {
 	item: ListItem
 	onClose: () => void
@@ -77,7 +71,7 @@ function EditItemModal({ item, onClose, onSaved }: EditItemModalProps) {
 					<TextInput
 						style={groupsStyles.input}
 						value={quantity}
-						onChangeText={(text) => { setQuantity(sanitizeQuantityInput(toLatinDigits(text), unit)); setError(""); }}
+						onChangeText={(text) => { setQuantity(sanitizeQuantityInput(text, unit)); setError(""); }}
 						keyboardType={allowsDecimal(unit) ? "decimal-pad" : "number-pad"}
 						accessibilityLabel="Quantity"
 						placeholder="Quantity"
