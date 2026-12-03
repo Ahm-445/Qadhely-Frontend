@@ -226,7 +226,9 @@ function AddItemSearch({ onPickItem, initialQuery = "", title, onBack, showTeleg
 
 			<StatusBar barStyle={colors.statusBarStyle} />
 
-			<SafeAreaView edges={["top", "left", "right"]} style={groupsStyles.safeArea}>
+			{/* "bottom" adds space only where the screen reaches Android's navigation bar: in the full-screen
+			    Replace view; in the Add items tab the tab bar is below it, so nothing is added */}
+			<SafeAreaView edges={["top", "left", "right", "bottom"]} style={groupsStyles.safeArea}>
 
 				<BackButton onPress={onBack} />
 
