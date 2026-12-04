@@ -22,7 +22,7 @@ import { useTheme } from "../../hooks/useTheme";
 // because a regular member cannot open that screen and still has to be able to leave. Both ask first.
 // Telegram add items lives here rather than on the "Add items" tab, which only managers see, so it is
 // in the same place as the rest of the group's actions.
-// US 31: the two saved-list buttons are the way into keeping the active list under a name, and putting a
+// US 24: the two saved-list buttons are the way into keeping the active list under a name, and putting a
 // saved one back on it. Saving is muted until the list is known to hold something.
 // The Group Creator sees all of it, an admin all but Delete, and a regular member only Leave.
 
@@ -118,7 +118,7 @@ function GroupActions() {
 
 				</View>
 
-				{/* US 31: saving and reordering are the managers' actions, so a member sees neither */}
+				{/* US 24: saving and reordering are the managers' actions, so a member sees neither */}
 				{canManage && (
 					<View style={groupsStyles.actionsSection}>
 

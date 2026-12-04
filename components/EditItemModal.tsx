@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Modal, Text, TextInput, TouchableOpacity, View } 
 import useGroups, { type ListItem } from "../hooks/useGroups";
 import { useTheme } from "../hooks/useTheme";
 import { listItemName } from "../services/catalog";
-import { UNITS, UNIT_LABELS, allowsDecimal, sanitizeQuantityInput, validateQuantity, type Unit } from "../utils/quantity";
+import { UNITS, UNIT_LABELS, allowsDecimal, quantityForUnit, sanitizeQuantityInput, validateQuantity, type Unit } from "../utils/quantity";
 
 
 // US 14 — Modify Item Quantity and Unit
@@ -28,6 +28,10 @@ function EditItemModal({ item, onClose, onSaved }: EditItemModalProps) {
 	const [quantity, setQuantity] = useState(String(item.quantity));
 	const [unit, setUnit] = useState<Unit>(item.unit);
 	const [error, setError] = useState("");
+
+	// the amount as it stands: an empty field, or 0, or a decimal for a unit that counts whole
+	// things, all leave Save muted
+	const invalidQuantity = validateQuantity(quantity, unit) !== null;
 	const [saving, setSaving] = useState(false);
 
 	const { updateListItem } = useGroups();
@@ -85,7 +89,9 @@ function EditItemModal({ item, onClose, onSaved }: EditItemModalProps) {
 								key={option}
 								style={[groupsStyles.unitOption, unit === option && groupsStyles.unitOptionSelected]}
 								activeOpacity={0.8}
-								onPress={() => { setUnit(option); setError(""); }}
+								// AC-03: the unit decides whether a decimal point is allowed, so an amount
+								// already typed is re-checked against the new unit rather than kept as it is
+								onPress={() => { setUnit(option); setQuantity((current) => quantityForUnit(current, option)); setError(""); }}
 								accessibilityRole="button"
 								accessibilityState={{ selected: unit === option }}
 							>
@@ -103,12 +109,12 @@ function EditItemModal({ item, onClose, onSaved }: EditItemModalProps) {
 						</TouchableOpacity>
 
 						<TouchableOpacity
-							style={[groupsStyles.modalButton, groupsStyles.modalButtonPrimary, saving && groupsStyles.createButtonDisabled]}
+							style={[groupsStyles.modalButton, groupsStyles.modalButtonPrimary, invalidQuantity && groupsStyles.createButtonDisabled]}
 							activeOpacity={0.8}
 							onPress={save}
-							disabled={saving}
+							disabled={saving || invalidQuantity}
 							accessibilityRole="button"
-							accessibilityState={{ disabled: saving }}
+							accessibilityState={{ disabled: saving || invalidQuantity }}
 						>
 							<Text style={[groupsStyles.modalButtonText, groupsStyles.modalButtonPrimaryText]}>Save</Text>
 						</TouchableOpacity>

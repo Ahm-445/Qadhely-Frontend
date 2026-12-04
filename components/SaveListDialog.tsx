@@ -7,7 +7,7 @@ import useSavedLists, { SAVED_LIST_NAME_MAX, type SavedListSummary } from "../ho
 import { useTheme } from "../hooks/useTheme";
 
 
-// US 31 AC-1 - the admin names the list they are saving.
+// US 24 AC-1 - the admin names the list they are saving.
 // The name is the group's own: the backend refuses one it already holds (NAME_TAKEN), capitals and
 // spaces ignored, and that answer is shown here so the admin can pick another name.
 

@@ -88,7 +88,8 @@ export function validateQuantity(text: string, unit: Unit): string | null {
 	const value = Number(trimmed);
 
 	if (!Number.isFinite(value)) return "Enter a quantity as a number.";
-	if (value < 0) return "Quantity cannot be negative.";
+	// an item with nothing to buy is not an item, so a quantity is above 0
+	if (value <= 0) return "Enter a quantity above 0.";
 	if (!allowsDecimal(unit) && !Number.isInteger(value)) return `Use a whole number for ${UNIT_LABELS[unit]}.`;
 
 	return null;

@@ -6,7 +6,7 @@ import { request, type Result } from "./useGroups";
 import type { ListItemStatus } from "./useGroups";
 
 
-// US 31 - Save and reorder a shopping list
+// US 24 - Save and reorder a shopping list
 //
 // AC-1 the active list is kept under a name the group does not use yet (the backend answers
 //      NAME_TAKEN for a name it has, capitals and spaces ignored).

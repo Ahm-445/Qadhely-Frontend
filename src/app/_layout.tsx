@@ -32,7 +32,7 @@ export default function RootLayout() {
 						<Stack.Screen name="GroupMembers" />
 						{/* US 06 / US 08 / US 09: everything a member can do to the group, opened from its header */}
 						<Stack.Screen name="GroupActions" />
-						{/* US 31: keep the active list under a name, and put a saved one back on it */}
+						{/* US 24: keep the active list under a name, and put a saved one back on it */}
 						<Stack.Screen name="SavedLists" />
 						<Stack.Screen name="SavedListReview" />
 						{/* US 06: the screen the shared link opens in the app */}

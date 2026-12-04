@@ -7,7 +7,7 @@ import useSavedLists, { type SavedListSummary } from "../hooks/useSavedLists";
 import { useTheme } from "../hooks/useTheme";
 
 
-// US 31 - deleting a saved list, from a long press on it.
+// US 24 - deleting a saved list, from a long press on it.
 // The long press is the first signal, so this is the confirmation: the list is a snapshot, and
 // deleting it never touches the active list. The backend is asked with confirmed: true, and refuses
 // without it, the same rule deleting a group has (US 08).

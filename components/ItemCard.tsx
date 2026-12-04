@@ -19,7 +19,7 @@ import { listItemName } from "../services/catalog";
 
 export type ItemStatus = "found" | "notFound";
 
-// US 31: the fields this card draws, so a row of a saved list (which is not on the active
+// US 24: the fields this card draws, so a row of a saved list (which is not on the active
 // list yet) is shown with the same card as the list rows are
 export type ItemCardItem = Pick<ListItem,
 	"catalogItem" | "catalogItemId" | "customName" | "customImage" | "customStore" |
@@ -31,7 +31,7 @@ export type ItemCardItem = Pick<ListItem,
 type ItemCardProps = {
 	item: ItemCardItem
 	canManage: boolean
-	showStatus?: boolean	// US 31: a row being reviewed has no status to mark yet
+	showStatus?: boolean	// US 24: a row being reviewed has no status to mark yet
 	onStatusChange: (status: ItemStatus) => void
 	onEdit: () => void
 	onRemove: () => void

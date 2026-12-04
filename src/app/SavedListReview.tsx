@@ -12,10 +12,10 @@ import { groupEntryHref } from "../../hooks/useGroup";
 import useSavedLists, { type ReorderEntry, type SavedListItem } from "../../hooks/useSavedLists";
 import { useTheme } from "../../hooks/useTheme";
 import { listItemName } from "../../services/catalog";
-import { UNITS, UNIT_LABELS, allowsDecimal, sanitizeQuantityInput, validateQuantity, type Unit } from "../../utils/quantity";
+import { UNITS, UNIT_LABELS, allowsDecimal, quantityForUnit, sanitizeQuantityInput, validateQuantity, type Unit } from "../../utils/quantity";
 
 
-// US 31 AC-5 - the saved list as it will be put back, before anything reaches the active list.
+// US 24 AC-5 - the saved list as it will be put back, before anything reaches the active list.
 // The admin can change an item's quantity or take it off; what the button sends is this list, not the
 // saved one. The rows are drawn with the same card the active list uses, without the found / not found
 // buttons: an item coming back is pending (AC-4), so there is nothing to mark yet.
@@ -286,7 +286,9 @@ function SavedListReview() {
 									key={option}
 									style={[groupsStyles.unitOption, unit === option && groupsStyles.unitOptionSelected]}
 									activeOpacity={0.8}
-									onPress={() => { setUnit(option); setQuantityError(""); }}
+									// the unit decides whether a decimal point is allowed, so the amount
+									// already typed is re-checked against the new unit
+									onPress={() => { setUnit(option); setQuantity((current) => quantityForUnit(current, option)); setQuantityError(""); }}
 									accessibilityRole="button"
 									accessibilityState={{ selected: unit === option }}
 								>
@@ -306,9 +308,11 @@ function SavedListReview() {
 							</TouchableOpacity>
 
 							<TouchableOpacity
-								style={[groupsStyles.modalButton, groupsStyles.modalButtonPrimary]}
+								style={[groupsStyles.modalButton, groupsStyles.modalButtonPrimary, validateQuantity(quantity, unit) !== null && groupsStyles.createButtonDisabled]}
 								activeOpacity={0.8}
 								onPress={saveQuantity}
+								disabled={validateQuantity(quantity, unit) !== null}
+								accessibilityState={{ disabled: validateQuantity(quantity, unit) !== null }}
 								accessibilityRole="button"
 							>
 								<Text style={[groupsStyles.modalButtonText, groupsStyles.modalButtonPrimaryText]}>Done</Text>

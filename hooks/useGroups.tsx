@@ -85,7 +85,7 @@ export interface Suggestion {
 }
 
 // the answer of every call: `code` is the backend error code when it sent one
-// (US 09 LEAVE_DELETES_GROUP, US 31 NAME_TAKEN, ...)
+// (US 09 LEAVE_DELETES_GROUP, US 24 NAME_TAKEN, ...)
 export type Result<T> = { success: true; data: T } | { success: false; error: string; code?: string };
 
 

@@ -12,7 +12,7 @@ import useSavedLists, { type SavedListSummary } from "../../hooks/useSavedLists"
 import { useTheme } from "../../hooks/useTheme";
 
 
-// US 31 AC-2 - the saved lists the admin can put back, newest first.
+// US 24 AC-2 - the saved lists the admin can put back, newest first.
 // One tap opens the review (AC-5), where the quantities can be changed and items taken off before
 // anything reaches the active list. A list is saved from Group actions, so that is where the empty state
 // points when the group has none yet.
