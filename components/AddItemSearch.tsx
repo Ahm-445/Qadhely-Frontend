@@ -227,7 +227,7 @@ function AddItemSearch({ onPickItem, initialQuery = "", title, onBack }: AddItem
 			    Replace view; in the Add items tab the tab bar is below it, so nothing is added */}
 			<SafeAreaView edges={["top", "left", "right", "bottom"]} style={groupsStyles.safeArea}>
 
-				<BackButton onPress={onBack} />
+				<BackButton onPress={onBack} fallbackHref="/Home" />
 
 				<View style={groupsStyles.searchSection}>
 

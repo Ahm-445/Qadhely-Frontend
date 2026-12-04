@@ -131,7 +131,7 @@ function AiSuggestions() {
 
 				<SafeAreaView edges={["top", "left", "right"]} style={groupsStyles.safeArea}>
 
-					<BackButton />
+					<BackButton fallbackHref="/Home" />
 
 					<View style={groupsStyles.groupDetails}>
 

@@ -125,7 +125,7 @@ function CreateGroup() {
 
 					<Header />
 
-					<BackButton />
+					<BackButton fallbackHref="/Home" />
 
 					<View style={groupsStyles.formSection}>
 
