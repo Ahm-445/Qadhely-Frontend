@@ -335,7 +335,17 @@ function useGroups() {
 		);
 	}, []);
 
-	return { groups, loading, fetchGroups, createGroup, getRegisteredContacts, generateGroupInvite, joinGroupByInvite, getGroupMembers, addGroupMember, promoteMember, addListItem, getItems, getSuggestions, removeListItem, updateListItem, deleteGroup, leaveGroup, setItemStatus, replaceListItem, completeList };
+	// Demote an admin — POST /api/groups/:groupId/members/:memberId/demote (admins only; the app asks for
+	// confirmation first). The backend refuses the Group Creator and the caller themselves.
+	const demoteMember = useCallback(async (groupId: string, memberId: string) => {
+		return request<{ message: string; groupId: string; memberId: string; role: "member" }>(
+			`/api/groups/${groupId}/members/${memberId}/demote`,
+			"POST",
+			{ confirmed: true }
+		);
+	}, []);
+
+	return { groups, loading, fetchGroups, createGroup, getRegisteredContacts, generateGroupInvite, joinGroupByInvite, getGroupMembers, addGroupMember, promoteMember, demoteMember, addListItem, getItems, getSuggestions, removeListItem, updateListItem, deleteGroup, leaveGroup, setItemStatus, replaceListItem, completeList };
 }
 
 
