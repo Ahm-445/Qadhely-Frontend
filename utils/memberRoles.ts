@@ -21,3 +21,9 @@ export function canPromote(viewer: Viewer, row: Row): boolean {
 export function canDemote(viewer: Viewer, row: Row): boolean {
 	return isAdminRole(viewer?.role) && row.role === "admin" && !row.isMe;
 }
+
+// The one role change a row allows on the members screen (a long press opens it), or null for none.
+// The two never overlap: a row is a regular member, an admin, or the creator.
+export function roleChangeFor(viewer: Viewer, row: Row): "promote" | "demote" | null {
+	return canPromote(viewer, row) ? "promote" : canDemote(viewer, row) ? "demote" : null;
+}

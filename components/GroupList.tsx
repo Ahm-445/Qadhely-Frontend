@@ -3,10 +3,11 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, RefreshControl, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, RefreshControl, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import EditItemModal from "./EditItemModal";
+import { showDialog } from "./AppDialog";
 import { ROLE_LABELS } from "./GroupCard";
 import GroupHeader from "./GroupHeader";
 import ItemCard, { type ItemStatus } from "./ItemCard";
@@ -104,7 +105,7 @@ function GroupList() {
 	// tapping the active button again undoes the mark; X opens the replacement suggestion first
 	const handleStatusChange = (item: ListItem, chosen: ItemStatus) => {
 		if (item.status === chosen) {
-			saveStatus(item, "pending").catch((e) => Alert.alert("Could not update the item", e.message));
+			saveStatus(item, "pending").catch((e) => showDialog("Could not update the item", e.message, undefined, { tone: "danger" }));
 			return;
 		}
 
@@ -113,7 +114,7 @@ function GroupList() {
 			return;
 		}
 
-		saveStatus(item, chosen).catch((e) => Alert.alert("Could not update the item", e.message));
+		saveStatus(item, chosen).catch((e) => showDialog("Could not update the item", e.message, undefined, { tone: "danger" }));
 	};
 
 
@@ -125,16 +126,16 @@ function GroupList() {
 			setItems((current) => current.filter((i) => i.id !== item.id));
 		}
 		else {
-			Alert.alert("Could not remove the item", result.error);
+			showDialog("Could not remove the item", result.error, undefined, { tone: "danger" });
 			load();
 		}
 	};
 
 	const confirmRemove = (item: ListItem) => {
-		Alert.alert("Remove item", `Remove ${listItemName(item)} from the list?`, [
+		showDialog("Remove item", `Remove ${listItemName(item)} from the list?`, [
 			{ text: "Cancel", style: "cancel" },
 			{ text: "Remove", style: "destructive", onPress: () => removeItem(item) },
-		]);
+		], { tone: "danger" });
 	};
 
 	// the admin closes the list: what is on it goes to the group's history and the list is cleared
@@ -148,7 +149,7 @@ function GroupList() {
 			load();
 		}
 		else {
-			Alert.alert("Could not complete the list", result.error);
+			showDialog("Could not complete the list", result.error, undefined, { tone: "danger" });
 			load();
 		}
 	};
@@ -156,7 +157,7 @@ function GroupList() {
 	const confirmComplete = () => {
 		const count = items.length;
 
-		Alert.alert(
+		showDialog(
 			"Complete list",
 			`The ${count} ${count === 1 ? "item" : "items"} on this list will be saved to the group's history and the list will be cleared.`,
 			[
@@ -250,7 +251,8 @@ function GroupList() {
 					</TouchableOpacity>
 				)}
 
-				{editing && (
+				{/* editing and replacing are for managers: a role lost while one is open closes it */}
+				{canManage && editing && (
 					<EditItemModal
 						item={editing}
 						onClose={() => setEditing(null)}
@@ -261,7 +263,7 @@ function GroupList() {
 					/>
 				)}
 
-				{replacing && (
+				{canManage && replacing && (
 					<ReplaceItemModal
 						item={replacing.item}
 						pickedItemId={replacing.pickedItemId}

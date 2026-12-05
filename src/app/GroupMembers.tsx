@@ -3,15 +3,19 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, RefreshControl, Share, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, Share, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import AddMembersModal from "../../components/AddMembersModal";
+import { showDialog } from "../../components/AppDialog";
 import { ROLE_LABELS } from "../../components/GroupCard";
 import GroupHeader from "../../components/GroupHeader";
+import MemberRoleDialog, { type RoleChange } from "../../components/MemberRoleDialog";
 import useGroups, { GroupMember } from "../../hooks/useGroups";
+import { useLiveGroupRole } from "../../hooks/useLiveGroupRole";
 import { useTheme } from "../../hooks/useTheme";
-import { canDemote, canPromote } from "../../utils/memberRoles";
+// US 10 and Demote an admin: the one role change a row allows (AC-03 and your own row: none)
+import { roleChangeFor } from "../../utils/memberRoles";
 
 
 // US 30 — View Group Members (SF-25)
@@ -21,9 +25,17 @@ import { canDemote, canPromote } from "../../utils/memberRoles";
 // "Add members": By contact (AddMembersModal) or By invite link (shared like on Home).
 // US 09: "Leave group" is not here: a regular member cannot open this screen, so it lives in
 // GroupActions, which the group's own header opens for every role.
-// US 10 — admins see "Make admin" on regular members; it asks for confirmation (AC-02), then reloads.
-// Demote an admin — admins see "Remove admin" on the other admins; it asks for confirmation (AC-02),
-// then reloads. The Group Creator never gets the button (AC-03), and neither does your own row.
+// US 10 and Demote an admin — a long press on a member opens MemberRoleDialog: "Make admin" on a regular
+// member, "Remove admin" on another admin. The dialog is the confirmation (AC-02), then the list reloads.
+// The Group Creator's row and your own row have no role change (AC-03). The role changes are not buttons
+// on the row, which left too little room for the member's name.
+
+// what a screen reader says a long press on a row does
+const ROLE_HINTS = {
+	promote: "Long press to make this member an admin",
+	demote: "Long press to remove this admin",
+	none: undefined,
+} as const;
 
 type MembersParams = {
 	id: string
@@ -45,11 +57,16 @@ function GroupMembers() {
 	const [error, setError] = useState("");
 	const [pickerOpen, setPickerOpen] = useState(false);
 	const [sharing, setSharing] = useState(false);
-	// US 10 / demote: the member whose role change is in flight
-	const [changingRoleId, setChangingRoleId] = useState<string | null>(null);
+	// US 10 / demote: the long-pressed member whose role dialog is open
+	const [roleTarget, setRoleTarget] = useState<GroupMember | null>(null);
 
 	// US 09: my role, from the members list
 	const me = members.find((m) => m.isMe);
+
+	// US 10 and Demote an admin: the one role change each row allows, by member id
+	const roleChanges: Record<string, RoleChange | null> = Object.fromEntries(
+		members.map((member) => [member.id, roleChangeFor(me, member)])
+	);
 
 
 	const load = useCallback(async () => {
@@ -80,6 +97,14 @@ function GroupMembers() {
 		}, [load])
 	);
 
+	// my role changed while this screen is open: a regular member may not see it, so they go back
+	// to the group; a new admin or creator just gets the list again
+	useLiveGroupRole(id, me?.role, (role) => {
+		if (role === null) router.dismissTo("/Home");
+		else if (role === "member") router.back();
+		else load();
+	});
+
 
 	const handleShareInvite = async () => {
 		if (!id || sharing) return;
@@ -89,7 +114,7 @@ function GroupMembers() {
 		setSharing(false);
 
 		if (!result.success) {
-			Alert.alert("Invite failed", result.error);
+			showDialog("Invite failed", result.error, undefined, { tone: "danger" });
 			return;
 		}
 
@@ -102,50 +127,16 @@ function GroupMembers() {
 	};
 
 
-	// US 10
-	const promote = async (member: GroupMember) => {
-		if (!id) return;
+	// runs once the dialog is confirmed (AC-02); only this group changes, and the reload shows the new role
+	const changeRole = async (member: GroupMember, change: RoleChange): Promise<string | null> => {
+		if (!id) return "Group not found.";
 
-		setChangingRoleId(member.id);
-		const result = await promoteMember(id, member.id);
-		setChangingRoleId(null);
-
-		if (!result.success) {
-			Alert.alert("Could not make admin", result.error);
-		}
+		const result = change === "promote"
+			? await promoteMember(id, member.id)
+			: await demoteMember(id, member.id);
 
 		load();
-	};
-
-	const confirmPromote = (member: GroupMember) => {
-		Alert.alert("Make admin", `Make ${member.handleName} an admin of this group? They will be able to manage the list and its members.`, [
-			{ text: "Cancel", style: "cancel" },
-			{ text: "Make admin", onPress: () => promote(member) },
-		]);
-	};
-
-
-	// Demote an admin (AC-01): only this group changes; the reload shows the new role
-	const demote = async (member: GroupMember) => {
-		if (!id) return;
-
-		setChangingRoleId(member.id);
-		const result = await demoteMember(id, member.id);
-		setChangingRoleId(null);
-
-		if (!result.success) {
-			Alert.alert("Could not remove admin", result.error);
-		}
-
-		load();
-	};
-
-	// AC-02: nothing changes until the admin confirms
-	const confirmDemote = (member: GroupMember) => {
-		Alert.alert("Remove admin", `Make ${member.handleName} a regular member of this group? They will no longer be able to manage the list or its members.`, [
-			{ text: "Cancel", style: "cancel" },
-			{ text: "Remove admin", style: "destructive", onPress: () => demote(member) },
-		]);
+		return result.success ? null : result.error;
 	};
 
 
@@ -159,6 +150,13 @@ function GroupMembers() {
 
 
 	const renderMember = ({ item }: { item: GroupMember }) => (
+		<Pressable
+			// a row with no role change does nothing on a long press
+			disabled={!roleChanges[item.id]}
+			delayLongPress={400}
+			onLongPress={() => setRoleTarget(item)}
+			accessibilityHint={ROLE_HINTS[roleChanges[item.id] ?? "none"]}
+		>
 		<LinearGradient colors={colors.gradients.surface} style={groupsStyles.memberRow}>
 
 			<LinearGradient
@@ -175,47 +173,16 @@ function GroupMembers() {
 				{!!joined(item.joinedAt) && <Text style={groupsStyles.memberSub}>{joined(item.joinedAt)}</Text>}
 			</View>
 
-			{canPromote(me, item) && (
-				<TouchableOpacity
-					style={[groupsStyles.roleBadge, { borderColor: colors.primary, marginRight: 8 }]}
-					activeOpacity={0.8}
-					disabled={changingRoleId !== null}
-					onPress={() => confirmPromote(item)}
-					accessibilityRole="button"
-					accessibilityLabel={`Make ${item.handleName} an admin`}
-				>
-					{changingRoleId === item.id ? (
-						<ActivityIndicator size="small" color={colors.primary} />
-					) : (
-						<Text style={[groupsStyles.roleBadgeText, { color: colors.primary }]}>Make admin</Text>
-					)}
-				</TouchableOpacity>
-			)}
-
-			{/* AC-03: never the Group Creator, never your own row (utils/memberRoles.ts) */}
-			{canDemote(me, item) && (
-				<TouchableOpacity
-					style={[groupsStyles.roleBadge, { borderColor: colors.danger, marginRight: 8 }]}
-					activeOpacity={0.8}
-					disabled={changingRoleId !== null}
-					onPress={() => confirmDemote(item)}
-					accessibilityRole="button"
-					accessibilityLabel={`Make ${item.handleName} a regular member`}
-				>
-					{changingRoleId === item.id ? (
-						<ActivityIndicator size="small" color={colors.danger} />
-					) : (
-						<Text style={[groupsStyles.roleBadgeText, { color: colors.danger }]}>Remove admin</Text>
-					)}
-				</TouchableOpacity>
-			)}
-
 			<View style={[groupsStyles.roleBadge, { borderColor: roleColor(item.role) }]}>
 				<Text style={[groupsStyles.roleBadgeText, { color: roleColor(item.role) }]}>{ROLE_LABELS[item.role]}</Text>
 			</View>
 
 		</LinearGradient>
+		</Pressable>
 	);
+
+	// shown to managers when at least one row has a role change, so the long press can be found
+	const showRoleHint = Object.values(roleChanges).some((change) => change !== null);
 
 
 	return (
@@ -288,7 +255,14 @@ function GroupMembers() {
 								tintColor={colors.primary}
 							/>
 						}
-						ListHeaderComponent={<Text style={[groupsStyles.sectionTitle, { marginTop: 20 }]}>Members</Text>}
+						ListHeaderComponent={
+							<View>
+								<Text style={[groupsStyles.sectionTitle, { marginTop: 20 }]}>Members</Text>
+								{showRoleHint && (
+									<Text style={[groupsStyles.memberSub, { marginBottom: 10 }]}>Hold a member to change their role</Text>
+								)}
+							</View>
+						}
 						ListEmptyComponent={<Text style={groupsStyles.sectionEmpty}>No members found.</Text>}
 					/>
 				)}
@@ -301,7 +275,13 @@ function GroupMembers() {
 					onAdded={load}
 				/>
 
-
+				<MemberRoleDialog
+					key={roleTarget?.id ?? "none"}
+					member={roleTarget}
+					change={roleTarget ? roleChanges[roleTarget.id] ?? null : null}
+					onClose={() => setRoleTarget(null)}
+					onConfirm={changeRole}
+				/>
 
 			</SafeAreaView>
 

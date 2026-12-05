@@ -3,8 +3,8 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { StatusBar, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import DeleteGroupDialog, { type DeleteableGroup } from "../../components/DeleteGroupDialog";
 import { ROLE_LABELS } from "../../components/GroupCard";
@@ -13,6 +13,7 @@ import LeaveGroupDialog, { type LeavableGroup } from "../../components/LeaveGrou
 import SaveListDialog from "../../components/SaveListDialog";
 import TelegramShortcut from "../../components/TelegramShortcut";
 import useGroups from "../../hooks/useGroups";
+import { useLiveGroupRole } from "../../hooks/useLiveGroupRole";
 import { useTheme } from "../../hooks/useTheme";
 
 
@@ -37,9 +38,14 @@ type ActionsParams = {
 function GroupActions() {
 
 	const { colors } = useTheme();
+	const insets = useSafeAreaInsets();
 	const groupsStyles = createGroupsStyles(colors);
 
-	const { id, name, myRole, memberCount } = useLocalSearchParams<ActionsParams>();
+	const { id, name, myRole: openedRole, memberCount } = useLocalSearchParams<ActionsParams>();
+
+	// the role the screen was opened with, until the server says it changed (useLiveGroupRole below)
+	const [liveRole, setLiveRole] = useState<ActionsParams["myRole"] | null>(null);
+	const myRole = liveRole ?? openedRole;
 
 	const { getItems } = useGroups();
 
@@ -54,6 +60,12 @@ function GroupActions() {
 	const [listUnreadable, setListUnreadable] = useState(false);
 
 	// the same rules as the tabs and the long press menu: a member only leaves
+	// a role changed while this screen is open: Save, Reorder and the Telegram shortcut follow it
+	useLiveGroupRole(id, myRole, (role) => {
+		if (role === null) router.dismissTo("/Home");
+		else setLiveRole(role);
+	});
+
 	const canManage = myRole === "creator" || myRole === "admin";
 	const isCreator = myRole === "creator";
 
@@ -109,6 +121,10 @@ function GroupActions() {
 					subtitle="Group actions"
 					onActionsPress={() => (router.canGoBack() ? router.back() : router.replace("/Home"))}
 				/>
+
+				{/* scrolls, so the last action is never cut off on a short screen or with large text,
+				    and ends above the navigation bar */}
+				<ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
 
 				<View style={groupsStyles.actionsHeader}>
 
@@ -207,6 +223,8 @@ function GroupActions() {
 					)}
 
 				</View>
+
+				</ScrollView>
 
 				<SaveListDialog
 					groupId={id}
