@@ -11,6 +11,7 @@ import { ROLE_LABELS } from "../../components/GroupCard";
 import GroupHeader from "../../components/GroupHeader";
 import useGroups, { GroupMember } from "../../hooks/useGroups";
 import { useTheme } from "../../hooks/useTheme";
+import { canDemote, canPromote } from "../../utils/memberRoles";
 
 
 // US 30 — View Group Members (SF-25)
@@ -21,6 +22,8 @@ import { useTheme } from "../../hooks/useTheme";
 // US 09: "Leave group" is not here: a regular member cannot open this screen, so it lives in
 // GroupActions, which the group's own header opens for every role.
 // US 10 — admins see "Make admin" on regular members; it asks for confirmation (AC-02), then reloads.
+// Demote an admin — admins see "Remove admin" on the other admins; it asks for confirmation (AC-02),
+// then reloads. The Group Creator never gets the button (AC-03), and neither does your own row.
 
 type MembersParams = {
 	id: string
@@ -34,7 +37,7 @@ function GroupMembers() {
 	const groupsStyles = createGroupsStyles(colors);
 
 	const { id, name } = useLocalSearchParams<MembersParams>();
-	const { getGroupMembers, generateGroupInvite, promoteMember } = useGroups();
+	const { getGroupMembers, generateGroupInvite, promoteMember, demoteMember } = useGroups();
 
 	const [members, setMembers] = useState<GroupMember[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -42,11 +45,11 @@ function GroupMembers() {
 	const [error, setError] = useState("");
 	const [pickerOpen, setPickerOpen] = useState(false);
 	const [sharing, setSharing] = useState(false);
-	const [promotingId, setPromotingId] = useState<string | null>(null);
+	// US 10 / demote: the member whose role change is in flight
+	const [changingRoleId, setChangingRoleId] = useState<string | null>(null);
 
 	// US 09: my role, from the members list
 	const me = members.find((m) => m.isMe);
-	const iAmAdmin = me?.role === "creator" || me?.role === "admin";
 
 
 	const load = useCallback(async () => {
@@ -103,9 +106,9 @@ function GroupMembers() {
 	const promote = async (member: GroupMember) => {
 		if (!id) return;
 
-		setPromotingId(member.id);
+		setChangingRoleId(member.id);
 		const result = await promoteMember(id, member.id);
-		setPromotingId(null);
+		setChangingRoleId(null);
 
 		if (!result.success) {
 			Alert.alert("Could not make admin", result.error);
@@ -118,6 +121,30 @@ function GroupMembers() {
 		Alert.alert("Make admin", `Make ${member.handleName} an admin of this group? They will be able to manage the list and its members.`, [
 			{ text: "Cancel", style: "cancel" },
 			{ text: "Make admin", onPress: () => promote(member) },
+		]);
+	};
+
+
+	// Demote an admin (AC-01): only this group changes; the reload shows the new role
+	const demote = async (member: GroupMember) => {
+		if (!id) return;
+
+		setChangingRoleId(member.id);
+		const result = await demoteMember(id, member.id);
+		setChangingRoleId(null);
+
+		if (!result.success) {
+			Alert.alert("Could not remove admin", result.error);
+		}
+
+		load();
+	};
+
+	// AC-02: nothing changes until the admin confirms
+	const confirmDemote = (member: GroupMember) => {
+		Alert.alert("Remove admin", `Make ${member.handleName} a regular member of this group? They will no longer be able to manage the list or its members.`, [
+			{ text: "Cancel", style: "cancel" },
+			{ text: "Remove admin", style: "destructive", onPress: () => demote(member) },
 		]);
 	};
 
@@ -148,19 +175,37 @@ function GroupMembers() {
 				{!!joined(item.joinedAt) && <Text style={groupsStyles.memberSub}>{joined(item.joinedAt)}</Text>}
 			</View>
 
-			{iAmAdmin && item.role === "member" && (
+			{canPromote(me, item) && (
 				<TouchableOpacity
 					style={[groupsStyles.roleBadge, { borderColor: colors.primary, marginRight: 8 }]}
 					activeOpacity={0.8}
-					disabled={promotingId !== null}
+					disabled={changingRoleId !== null}
 					onPress={() => confirmPromote(item)}
 					accessibilityRole="button"
 					accessibilityLabel={`Make ${item.handleName} an admin`}
 				>
-					{promotingId === item.id ? (
+					{changingRoleId === item.id ? (
 						<ActivityIndicator size="small" color={colors.primary} />
 					) : (
 						<Text style={[groupsStyles.roleBadgeText, { color: colors.primary }]}>Make admin</Text>
+					)}
+				</TouchableOpacity>
+			)}
+
+			{/* AC-03: never the Group Creator, never your own row (utils/memberRoles.ts) */}
+			{canDemote(me, item) && (
+				<TouchableOpacity
+					style={[groupsStyles.roleBadge, { borderColor: colors.danger, marginRight: 8 }]}
+					activeOpacity={0.8}
+					disabled={changingRoleId !== null}
+					onPress={() => confirmDemote(item)}
+					accessibilityRole="button"
+					accessibilityLabel={`Make ${item.handleName} a regular member`}
+				>
+					{changingRoleId === item.id ? (
+						<ActivityIndicator size="small" color={colors.danger} />
+					) : (
+						<Text style={[groupsStyles.roleBadgeText, { color: colors.danger }]}>Remove admin</Text>
 					)}
 				</TouchableOpacity>
 			)}
