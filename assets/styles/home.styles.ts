@@ -280,8 +280,9 @@ export const createHomeStyles = (colors: ColorScheme) => {
 			alignItems: "center",
 			gap: 8,
 			paddingVertical: 8,
-			paddingHorizontal: 12,
+			paddingHorizontal: 14,
 			borderRadius: 999,
+			backgroundColor: colors.primary,
 		},
 		optionsButtonText: {
 			fontSize: 16,
