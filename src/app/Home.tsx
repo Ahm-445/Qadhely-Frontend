@@ -3,10 +3,11 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, RefreshControl, SectionList, Share, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, RefreshControl, SectionList, Share, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import DeleteGroupDialog from "../../components/DeleteGroupDialog";
+import { showDialog } from "../../components/AppDialog";
 import GroupCard from "../../components/GroupCard";
 import GroupOptionsDialog from "../../components/GroupOptionsDialog";
 import HomeHeader from "../../components/HomeHeader";
@@ -41,7 +42,7 @@ const handleShareInvite = async (group: Group) => {
   const result = await generateGroupInvite(group.id);
 
   if (!result.success) {
-    Alert.alert("Invite failed", result.error);
+    showDialog("Invite failed", result.error, undefined, { tone: "danger" });
     return;
   }
 

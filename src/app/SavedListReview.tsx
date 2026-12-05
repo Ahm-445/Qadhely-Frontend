@@ -3,9 +3,10 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { showDialog } from "../../components/AppDialog";
 import GroupHeader from "../../components/GroupHeader";
 import ItemCard from "../../components/ItemCard";
 import { groupEntryHref } from "../../hooks/useGroup";
@@ -164,9 +165,9 @@ function SavedListReview() {
 			parts.push(`Left out, already on the list in another unit: ${names.join(", ")}.`);
 		}
 
-		Alert.alert("List reordered", parts.join("\n"), [
+		showDialog("List reordered", parts.join("\n"), [
 			{ text: "OK", onPress: () => router.dismissTo(groupEntryHref({ id, name, myRole, memberCount })) },
-		]);
+		], { tone: "success" });
 	};
 
 

@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
-import { Alert, AppState } from "react-native";
+import { AppState } from "react-native";
+import { showDialog } from "../components/AppDialog";
 import { API_BASE_URL } from "../config/api";
 import { registerPushToken, unregisterPushToken } from "../services/pushNotifications";
 import { isTokenExpired, onSessionExpired } from "../services/session";
@@ -246,7 +247,7 @@ export function AuthProvider({ children }: {children: ReactNode}) {
 
 
 function showSessionExpired() {
-	Alert.alert("Session expired", "Please log in again.");
+	showDialog("Session expired", "Please log in again.");
 }
 
 

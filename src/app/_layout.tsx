@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppDialogHost } from "../../components/AppDialog";
 import NotificationObserver from "../../components/NotificationObserver";
 import SessionGuard from "../../components/SessionGuard";
 import { AuthProvider } from "../../hooks/useAuth";
@@ -39,6 +40,9 @@ export default function RootLayout() {
 						<Stack.Screen name="join/[token]" />
 
 					</Stack>
+
+					{/* the app's own dialogs (components/AppDialog.tsx), shown over every screen */}
+					<AppDialogHost />
 
 				</SafeAreaProvider>
 				

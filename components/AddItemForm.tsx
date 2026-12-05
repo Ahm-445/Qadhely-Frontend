@@ -5,7 +5,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
-	Alert,
 	Modal,
 	Pressable,
 	ScrollView,
@@ -18,6 +17,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import BackButton from "./BackButton";
+import { showDialog } from "./AppDialog";
 import { useGroup } from "../hooks/useGroup";
 import useGroups, { type ListItem } from "../hooks/useGroups";
 import { useTheme } from "../hooks/useTheme";
@@ -124,7 +124,7 @@ function AddItemForm({ itemId, onAdded, onCancel, replacing, initialQuantity = "
 			return;
 		}
 
-		if (!replacing) Alert.alert("Added to the list", catalogItemTitle(item));
+		if (!replacing) showDialog("Added to the list", catalogItemTitle(item), undefined, { tone: "success" });
 		onAdded();
 	};
 

@@ -2,9 +2,10 @@ import { createHomeStyles } from "@/assets/styles/home.styles";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Alert, Modal, Platform, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 
 import OtpScreen from "./OTPScreen";
+import { showDialog } from "./AppDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
 import { confirmDeleteAccount, requestDeleteAccountOtp } from "../services/accountApi";
@@ -85,9 +86,7 @@ function DeleteAccountFlow({ visible, onClose }: DeleteAccountFlowProps) {
 		await logout().catch(() => {});
 		router.replace("/Login");
 
-		const message = "Your account has been deleted.";
-		if (Platform.OS === "web") window.alert(message);
-		else Alert.alert("Account deleted", message);
+		showDialog("Account deleted", "Your account has been deleted.", undefined, { tone: "success" });
 	};
 
 

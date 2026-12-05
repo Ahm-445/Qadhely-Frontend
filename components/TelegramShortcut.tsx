@@ -1,10 +1,11 @@
 import { createGroupsStyles } from "@/assets/styles/groups.styles";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
-import { Alert, Linking, Text, TouchableOpacity, View } from "react-native";
+import { Linking, Text, TouchableOpacity, View } from "react-native";
 
 import { TELEGRAM_BOT_URL } from "../config/telegram";
 import { useTheme } from "../hooks/useTheme";
+import { showDialog } from "./AppDialog";
 
 
 // Telegram add items — on the "Add items" tab, opens the Qadhely bot so the Group Creator or an
@@ -34,7 +35,7 @@ function TelegramShortcut({ groupName }: TelegramShortcutProps) {
 			await Linking.openURL(botUrl);
 		}
 		catch {
-			Alert.alert("Could not open Telegram", `Open ${botUrl} in Telegram to add items from there.`);
+			showDialog("Could not open Telegram", `Open ${botUrl} in Telegram to add items from there.`, undefined, { tone: "danger" });
 		}
 	};
 
