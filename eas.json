@@ -13,6 +13,17 @@
       "android": {
         "buildType": "apk"
       }
+    },
+    "preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://qadhely-backend-staging.onrender.com",
+        "EXPO_PUBLIC_TELEGRAM_BOT_USERNAME": "QadhelyApp_bot"
+      },
+      "android": {
+        "buildType": "apk"
+      }
     }
   }
 }
