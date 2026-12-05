@@ -296,23 +296,24 @@ export default OtpScreen;
 /*                                   Styles                                   */
 /* -------------------------------------------------------------------------- */
 
-const PRIMARY = '#00d704';
-const ERROR = '#DC2626';
+// Fresh Market: the sheet keeps its own light palette
+const PRIMARY = '#1f5b45';
+const ERROR = '#c93c3c';
 
 const styles = StyleSheet.create({
 	flex: { flex: 1, justifyContent: 'flex-end' },
 	backdrop: {
 		...StyleSheet.absoluteFill,
-		backgroundColor: 'rgba(0,0,0,0.45)',
+		backgroundColor: 'rgba(28, 36, 32, 0.5)',
 	},
 	sheet: {
-		backgroundColor: '#fff',
-		borderTopLeftRadius: 24,
-		borderTopRightRadius: 24,
+		backgroundColor: '#fffdf8',
+		borderTopLeftRadius: 32,
+		borderTopRightRadius: 32,
 		paddingHorizontal: 24,
 		paddingTop: 12,
 		paddingBottom: Platform.OS === 'ios' ? 40 : 28,
-		shadowColor: '#000',
+		shadowColor: '#3c2d14',
 		shadowOpacity: 0.15,
 		shadowRadius: 12,
 		shadowOffset: { width: 0, height: -4 },
@@ -323,42 +324,42 @@ const styles = StyleSheet.create({
 		width: 40,
 		height: 4,
 		borderRadius: 2,
-		backgroundColor: '#E5E7EB',
+		backgroundColor: '#e8dfcd',
 		marginBottom: 16,
 	},
 	closeBtn: { position: 'absolute', top: 16, right: 20, padding: 4 },
-	closeText: { fontSize: 18, color: '#6B7280' },
-	title: { fontSize: 22, fontWeight: '700', color: '#111827', marginTop: 8 },
+	closeText: { fontSize: 18, color: '#6f6a5e' },
+	title: { fontSize: 22, fontWeight: '800', color: '#1c2420', marginTop: 8 },
 	subtitle: {
 		fontSize: 15,
-		color: '#6B7280',
+		color: '#6f6a5e',
 		marginTop: 6,
 		marginBottom: 8,
 		lineHeight: 21,
 	},
-	expiryNote: { fontSize: 13, color: '#6B7280', marginBottom: 24, lineHeight: 18 },
+	expiryNote: { fontSize: 13, color: '#6f6a5e', marginBottom: 24, lineHeight: 18 },
 	expiryExpired: { color: ERROR, fontWeight: '600' },
-	bold: { fontWeight: '600', color: '#111827' },
+	bold: { fontWeight: '600', color: '#1c2420' },
 	otpContainer: { justifyContent: 'space-between' },
 	cell: {
 		width: 48,
 		height: 56,
 		borderRadius: 12,
 		borderWidth: 1.5,
-		borderColor: '#D1D5DB',
-		backgroundColor: '#F9FAFB',
+		borderColor: '#e8dfcd',
+		backgroundColor: '#f6f1e7',
 	},
-	cellFilled: { borderColor: '#9CA3AF', backgroundColor: '#fff' },
-	cellActive: { borderColor: PRIMARY, borderWidth: 2, backgroundColor: '#fff' },
+	cellFilled: { borderColor: '#a39c8c', backgroundColor: '#fffdf8' },
+	cellActive: { borderColor: PRIMARY, borderWidth: 2, backgroundColor: '#fffdf8' },
 	cellError: { borderColor: ERROR },
-	cellText: { fontSize: 24, fontWeight: '600', color: '#111827' },
+	cellText: { fontSize: 24, fontWeight: '600', color: '#1c2420' },
 	caret: { width: 2, height: 24, backgroundColor: PRIMARY },
 	error: { color: ERROR, fontSize: 14, marginTop: 12, textAlign: 'center' },
-	errorHint: { color: '#6B7280', fontSize: 13, marginTop: 4, textAlign: 'center', lineHeight: 18 },
+	errorHint: { color: '#6f6a5e', fontSize: 13, marginTop: 4, textAlign: 'center', lineHeight: 18 },
 	button: {
 		marginTop: 28,
 		height: 52,
-		borderRadius: 14,
+		borderRadius: 26,
 		backgroundColor: PRIMARY,
 		alignItems: 'center',
 		justifyContent: 'center',
@@ -372,8 +373,8 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		marginTop: 20,
 	},
-	muted: { color: '#6B7280', fontSize: 14 },
-	timer: { color: '#111827', fontWeight: '600', fontVariant: ['tabular-nums'] },
+	muted: { color: '#6f6a5e', fontSize: 14 },
+	timer: { color: '#1c2420', fontWeight: '600', fontVariant: ['tabular-nums'] },
 	link: { color: PRIMARY, fontSize: 14, fontWeight: '600' },
 });
 
