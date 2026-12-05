@@ -115,7 +115,8 @@ const ThemeContext = createContext<undefined | ThemeContextType>(undefined);
 
 function ThemeProvider({ children }: { children: ReactNode }) {
 	
-	const [isDarkMode, setIsDarkMode] = useState(true);
+	// light (Fresh Market cream) until the user picks dark; their choice is saved and restored below
+	const [isDarkMode, setIsDarkMode] = useState(false);
 
   	useEffect(() => {
 		AsyncStorage.getItem("darkMode").then((value) => {
