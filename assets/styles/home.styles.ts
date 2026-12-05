@@ -391,6 +391,7 @@ export const createHomeStyles = (colors: ColorScheme) => {
 			borderRadius: 26,
 			justifyContent: "center",
 			alignItems: "center",
+			paddingHorizontal: 12,
 		},
 		deleteCancelButton: {
 			borderWidth: 0,

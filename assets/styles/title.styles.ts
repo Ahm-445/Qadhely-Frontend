@@ -34,7 +34,7 @@ export const createTitleStyles = (colors: ColorScheme) => {
 			marginRight: 16,
 		},
 		titleTextContainer: {
-			flex: 0.6,
+			flexShrink: 1,
 		},
 		title: {
 			fontSize: 32,

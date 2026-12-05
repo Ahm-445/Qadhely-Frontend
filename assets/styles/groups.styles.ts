@@ -598,6 +598,7 @@ export const createGroupsStyles = (colors: ColorScheme) => {
 			borderRadius: 26,
 			justifyContent: "center",
 			alignItems: "center",
+			paddingHorizontal: 12,
 		},
 		dialogCancelButton: {
 			borderWidth: 0,
@@ -614,11 +615,13 @@ export const createGroupsStyles = (colors: ColorScheme) => {
 			fontSize: 16,
 			fontWeight: "600",
 			color: colors.text,
+			textAlign: "center",
 		},
 		dialogDeleteText: {
 			fontSize: 16,
 			fontWeight: "700",
 			color: "#ffffff",
+			textAlign: "center",
 		},
 
 		/* ----------------------------- create group ----------------------------- */
