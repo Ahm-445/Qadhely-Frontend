@@ -9,6 +9,12 @@ export const createAuthStyles = (colors: ColorScheme) => {
 		safeArea: {
 			flex: 1,
 		},
+		// Login and Register scroll, so on a short phone, with large text or with the keyboard open,
+		// nothing is cut off: whatever does not fit is a scroll away
+		scrollContent: {
+			flexGrow: 1,
+			paddingBottom: 24,
+		},
 		header: {
 			paddingHorizontal: 24,
 			paddingVertical: 32,
@@ -65,6 +71,9 @@ export const createAuthStyles = (colors: ColorScheme) => {
 		},
 		input: {
 			flex: 1,
+			// lets the field shrink on a narrow screen; in the browser a text field otherwise keeps its own
+			// width and pushes the button beside it off the screen
+			minWidth: 0,
 			borderWidth: 2,
 			borderRadius: 20,
 			paddingHorizontal: 20,

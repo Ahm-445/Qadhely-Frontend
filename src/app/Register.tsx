@@ -1,6 +1,6 @@
 import { createAuthStyles } from "@/assets/styles/auth.styles";
 import { router } from "expo-router";
-import { StatusBar } from "react-native";
+import { KeyboardAvoidingView, ScrollView, StatusBar } from "react-native";
 import { useAuth } from "../../hooks/useAuth";
 import { useTheme } from "../../hooks/useTheme";
 
@@ -79,17 +79,24 @@ function Register() {
 
 			<SafeAreaView style={loginStyles.safeArea}>
 
-				<Header />
+				{/* scrolls, so nothing is cut off on a short screen or under the keyboard */}
+				<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+					<ScrollView contentContainerStyle={loginStyles.scrollContent} keyboardShouldPersistTaps="handled">
 
-				<BackButton fallbackHref="/Login" />
+						<Header />
 
-				<RegisterHeader />
+						<BackButton fallbackHref="/Login" />
 
-				<RegisterInput 
-					setFinalName={setName} 
-					setFinalPhone={setPhoneNumber} 
-					sendOtp={handleSendOtp}
-				/>
+						<RegisterHeader />
+
+						<RegisterInput
+							setFinalName={setName}
+							setFinalPhone={setPhoneNumber}
+							sendOtp={handleSendOtp}
+						/>
+
+					</ScrollView>
+				</KeyboardAvoidingView>
 
 				<OtpScreen
 					visible={isOtpSent}

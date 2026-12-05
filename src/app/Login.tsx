@@ -1,5 +1,5 @@
 import { createAuthStyles } from "@/assets/styles/auth.styles";
-import { Alert, StatusBar } from "react-native";
+import { KeyboardAvoidingView, ScrollView, StatusBar } from "react-native";
 import { useAuth } from "../../hooks/useAuth";
 import { useTheme } from "../../hooks/useTheme";
 
@@ -7,6 +7,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import Header from "../../components/Header";
+import { showDialog } from "../../components/AppDialog";
 import LoginHeader from "../../components/LoginHeader";
 import LoginInput from "../../components/LoginInput";
 import LoginToReg from "../../components/LoginToReg";
@@ -39,7 +40,7 @@ function Login() {
 		if (result?.success) {
 			setIsOtpSent(true);
 		} else {
-			Alert.alert("Error", result?.error ?? "Could not send the verification code.");
+			showDialog("Could not log in", result?.error ?? "Could not send the verification code.", undefined, { tone: "danger" });
 		}
   	};
 
@@ -79,13 +80,20 @@ function Login() {
 
 			<SafeAreaView style={loginStyles.safeArea}>
 
-				<Header />
+				{/* scrolls, so Register is never cut off on a short screen or under the keyboard */}
+				<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+					<ScrollView contentContainerStyle={loginStyles.scrollContent} keyboardShouldPersistTaps="handled">
 
-				<LoginHeader />
+						<Header />
 
-				<LoginInput setFinalPhone={setPhoneNumber}  sendOtp={handleSendOtp}/>
-				
-				<LoginToReg />
+						<LoginHeader />
+
+						<LoginInput setFinalPhone={setPhoneNumber}  sendOtp={handleSendOtp}/>
+
+						<LoginToReg />
+
+					</ScrollView>
+				</KeyboardAvoidingView>
 
 				<OtpScreen
 					visible={isOtpSent}
