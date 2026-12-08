@@ -47,7 +47,7 @@ function GroupOptionsDialog({ group, onClose, onShare, onLeave, onDelete }: Grou
 
 					<Text style={groupsStyles.dialogGroupName} numberOfLines={2}>{group?.name}</Text>
 
-					{group && canInvite && option("share-outline", "Share invite", colors.primary, () => onShare(group))}
+					{group && canInvite && option("share-outline", "Share invite", colors.blue, () => onShare(group))}
 
 					{group && option("exit-outline", "Leave group", colors.danger, () => onLeave(group))}
 

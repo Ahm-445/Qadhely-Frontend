@@ -36,7 +36,7 @@ function BackButton({fallbackHref, onPress}: BackButtonProps) {
 				}}
 			>
 
-				<Ionicons name="chevron-back-outline" size={20} color={"#ffffff"} />
+				<Ionicons name="chevron-back-outline" size={20} color={"#000000"} />
 
 				<Text style={homeStyles.backButtonText}>
 					Back

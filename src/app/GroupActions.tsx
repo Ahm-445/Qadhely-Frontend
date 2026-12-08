@@ -157,7 +157,7 @@ function GroupActions() {
 
 							{/* AC-2: pick a saved list, review it, then one button puts it back */}
 							<TouchableOpacity
-								style={[groupsStyles.actionsRoundButton, { backgroundColor: colors.primary }]}
+								style={[groupsStyles.actionsRoundButton, { backgroundColor: colors.blue }]}
 								activeOpacity={0.8}
 								onPress={() => router.push({
 									pathname: "/SavedLists",

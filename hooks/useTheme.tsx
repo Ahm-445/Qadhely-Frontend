@@ -15,6 +15,8 @@ export interface ColorScheme {
 	textMuted: string;
 	border: string;
 	primary: string;
+	// the blue from before the restyle, kept for Reorder saved list and Share invite
+	blue: string;
 	success: string;
 	warning: string;
 	danger: string;
@@ -50,6 +52,7 @@ const lightColors: ColorScheme = {
 	textMuted: "#6f6a5e",
 	border: "#e8dfcd",
 	primary: "#1f5b45",
+	blue: "#3b82f6",
 	success: "#1f7a4f",
 	warning: "#c2571d",
 	danger: "#c93c3c",
@@ -80,6 +83,7 @@ const darkColors: ColorScheme = {
 	textMuted: "#9aa59e",
 	border: "#2c3933",
 	primary: "#33906b",
+	blue: "#60a5fa",
 	success: "#2a8457",
 	warning: "#f08a4b",
 	danger: "#d24c47",
