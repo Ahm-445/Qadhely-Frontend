@@ -1,11 +1,12 @@
 import { createGroupsStyles } from "@/assets/styles/groups.styles";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Animated, FlatList, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ContactPickerItem from "./ContactPickerItem";
 import useGroups, { RegisteredContact } from "../hooks/useGroups";
+import useSheetDrag from "../hooks/useSheetDrag";
 import { useTheme } from "../hooks/useTheme";
 
 
@@ -36,6 +37,9 @@ function AddMembersModal({ visible, groupId, memberIds, onClose, onAdded }: AddM
 	const [note, setNote] = useState("");
 	const [error, setError] = useState("");
 
+	// drag the handle down to close (not while members are being added)
+	const { dragHandlers, sheetStyle } = useSheetDrag(visible, onClose, !saving);
+
 
 	useEffect(() => {
 		if (!visible) return;
@@ -61,7 +65,8 @@ function AddMembersModal({ visible, groupId, memberIds, onClose, onAdded }: AddM
 			else {
 				const available = result.data.users.filter((u) => !memberIds.includes(u.id));
 				setContacts(available);
-				if (available.length === 0) setNote("All of your contacts who use Qadhely are already in this group.");
+				if (result.data.users.length === 0) setNote("None of your contacts use Qadhely yet. You can add people with an invite link instead.");
+				else if (available.length === 0) setNote("All of your contacts who use Qadhely are already in this group.");
 			}
 
 			setLoading(false);
@@ -107,12 +112,14 @@ function AddMembersModal({ visible, groupId, memberIds, onClose, onAdded }: AddM
 
 			<Pressable style={groupsStyles.sheetBackdrop} onPress={saving ? undefined : onClose}>
 
+				<Animated.View style={sheetStyle}>
 				<Pressable onPress={() => {}}>
 					<LinearGradient colors={colors.gradients.surface} style={[groupsStyles.sheet, { maxHeight: 560 + insets.bottom, paddingBottom: groupsStyles.sheet.paddingBottom + insets.bottom }]}>
 
-						<View style={groupsStyles.sheetHandle} />
-
-						<Text style={groupsStyles.sheetTitle}>Add from contacts</Text>
+						<View {...dragHandlers}>
+							<View style={groupsStyles.sheetHandle} />
+							<Text style={groupsStyles.sheetTitle}>Add from contacts</Text>
+						</View>
 
 						{loading ? (
 							<ActivityIndicator style={{ marginVertical: 24 }} color={colors.primary} />
@@ -154,6 +161,7 @@ function AddMembersModal({ visible, groupId, memberIds, onClose, onAdded }: AddM
 
 					</LinearGradient>
 				</Pressable>
+				</Animated.View>
 
 			</Pressable>
 

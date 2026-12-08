@@ -2,9 +2,10 @@ import { createGroupsStyles } from "@/assets/styles/groups.styles";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
+	Animated,
 	Modal,
 	Pressable,
 	ScrollView,
@@ -17,6 +18,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import BackButton from "./BackButton";
+import useSheetDrag from "../hooks/useSheetDrag";
 import { showDialog } from "./AppDialog";
 import { useGroup } from "../hooks/useGroup";
 import useGroups, { type ListItem } from "../hooks/useGroups";
@@ -73,6 +75,8 @@ function AddItemForm({ itemId, onAdded, onCancel, replacing, initialQuantity = "
 	const [quantity, setQuantity] = useState(() => quantityForUnit(replacing ? String(replacing.quantity) : initialQuantity, startUnit));
 	const [unit, setUnit] = useState<Unit>(startUnit);
 	const [unitPickerOpen, setUnitPickerOpen] = useState(false);
+	const closeUnitPicker = useCallback(() => setUnitPickerOpen(false), []);
+	const unitSheetDrag = useSheetDrag(unitPickerOpen, closeUnitPicker);
 	const [quantityFocused, setQuantityFocused] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -312,11 +316,12 @@ function AddItemForm({ itemId, onAdded, onCancel, replacing, initialQuantity = "
 
 					<Pressable style={groupsStyles.sheetBackdrop} onPress={() => setUnitPickerOpen(false)}>
 
-						<View style={[groupsStyles.sheet, { backgroundColor: colors.surface, paddingBottom: groupsStyles.sheet.paddingBottom + insets.bottom }]}>
+						<Animated.View style={[groupsStyles.sheet, { backgroundColor: colors.surface, paddingBottom: groupsStyles.sheet.paddingBottom + insets.bottom }, unitSheetDrag.sheetStyle]}>
 
-							<View style={groupsStyles.sheetHandle} />
-
-							<Text style={groupsStyles.sheetTitle}>Unit</Text>
+							<View {...unitSheetDrag.dragHandlers}>
+								<View style={groupsStyles.sheetHandle} />
+								<Text style={groupsStyles.sheetTitle}>Unit</Text>
+							</View>
 
 							{UNITS.map((option) => (
 								<TouchableOpacity
@@ -340,7 +345,7 @@ function AddItemForm({ itemId, onAdded, onCancel, replacing, initialQuantity = "
 								</TouchableOpacity>
 							))}
 
-						</View>
+						</Animated.View>
 
 					</Pressable>
 
