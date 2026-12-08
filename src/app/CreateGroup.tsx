@@ -7,10 +7,10 @@ import {
 	ActivityIndicator,
 	FlatList,
 	KeyboardAvoidingView,
+	Pressable,
 	StatusBar,
 	Text,
 	TextInput,
-	TouchableOpacity,
 	View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -97,12 +97,14 @@ function CreateGroup() {
 
 		const result = await createGroup(groupName, selected);
 
-		setSubmitting(false);
-
 		if (!result.success) {
+			setSubmitting(false);
 			setError(result.error);
 			return;
 		}
+
+		// The button stays in its "submitting" state on success: re-rendering it just before the
+		// screen closes is what crashed Android (Fabric "addViewAt ... already has a parent")
 
 		// AC-03: Home reloads when it is shown and lists the group under "Created Groups"
 		router.back();
@@ -172,23 +174,31 @@ function CreateGroup() {
 					{!!error && <Text style={groupsStyles.errorText}>{error}</Text>}
 
 					<View style={groupsStyles.footer}>
-						<TouchableOpacity activeOpacity={0.8} onPress={handleCreate} disabled={!canCreate}>
+						{/* collapsable={false} and fixed children keep Android's view tree stable while the
+						    button changes state (TouchableOpacity's view could be flattened away mid-update) */}
+						<Pressable
+							collapsable={false}
+							onPress={handleCreate}
+							disabled={!canCreate}
+							style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+						>
 							<LinearGradient
 								colors={canCreate ? colors.gradients.primary : colors.gradients.muted}
 								style={[groupsStyles.createButton, !canCreate && groupsStyles.createButtonDisabled]}
 								start={{ x: 0, y: 0 }}
 								end={{ x: 1, y: 1 }}
 							>
-								{submitting ? (
-									<ActivityIndicator color="#ffffff" />
-								) : (
-									<>
-										<Ionicons name="checkmark-circle-outline" size={24} color="#ffffff" />
-										<Text style={groupsStyles.createButtonText}>Create list</Text>
-									</>
-								)}
+								<View collapsable={false} style={[groupsStyles.createButtonContent, submitting && { opacity: 0 }]}>
+									<Ionicons name="checkmark-circle-outline" size={24} color="#ffffff" />
+									<Text style={groupsStyles.createButtonText}>Create group</Text>
+								</View>
+								<ActivityIndicator
+									color="#ffffff"
+									animating={submitting}
+									style={[groupsStyles.createButtonSpinner, !submitting && { opacity: 0 }]}
+								/>
 							</LinearGradient>
-						</TouchableOpacity>
+						</Pressable>
 					</View>
 
 				</KeyboardAvoidingView>

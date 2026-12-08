@@ -723,6 +723,14 @@ export const createGroupsStyles = (colors: ColorScheme) => {
 		createButtonDisabled: {
 			opacity: 0.5,
 		},
+		createButtonContent: {
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 10,
+		},
+		createButtonSpinner: {
+			position: "absolute",
+		},
 		createButtonText: {
 			fontSize: 17,
 			fontWeight: "600",
