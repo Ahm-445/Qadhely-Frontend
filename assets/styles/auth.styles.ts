@@ -39,11 +39,10 @@ export const createAuthStyles = (colors: ColorScheme) => {
 			flex: 1,
 		},
 		title: {
-			fontSize: 28,
-			fontWeight: "800",
+			fontSize: 26,
+			fontWeight: "400",
 			marginBottom: 4,
 			color: colors.text,
-			letterSpacing: -0.6,
 		},
 		subtitle: {
 			fontSize: 17,

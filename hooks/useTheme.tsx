@@ -26,6 +26,8 @@ export interface ColorScheme {
 		surface: [string, string];
 		blue: [string, string];
 		primary: [string, string];
+		// the bright green from before the restyle, kept for the app logo (components/Header.tsx)
+		logo: [string, string];
 		success: [string, string];
 		warning: [string, string];
 		danger: [string, string];
@@ -62,6 +64,7 @@ const lightColors: ColorScheme = {
 		surface: ["#fffdf8", "#fffbf3"],
 		blue: ["#4f74a3", "#43668f"],
 		primary: ["#256b51", "#1f5b45"],
+		logo: ["#02fa1f", "#006c1e"],
 		success: ["#248559", "#1f7a4f"],
 		warning: ["#ee7a3b", "#d9662a"],
 		danger: ["#d64545", "#c93c3c"],
@@ -93,6 +96,7 @@ const darkColors: ColorScheme = {
 		surface: ["#1c2723", "#1a241f"],
 		blue: ["#4f74a3", "#43668f"],
 		primary: ["#33906b", "#2c7f5e"],
+		logo: ["#02fa1f", "#006c1e"],
 		success: ["#2a8457", "#247349"],
 		warning: ["#ee7a3b", "#d9662a"],
 		danger: ["#d24c47", "#c44542"],

@@ -17,12 +17,13 @@ function Header() {
 
 			<LinearGradient colors={colors.gradients.surface} style={loginStyles.titleContainer}>
 
-				<LinearGradient colors={colors.gradients.primary} style={loginStyles.iconContainer}>
+				<LinearGradient colors={colors.gradients.logo} style={loginStyles.iconContainer}>
 					<Ionicons name="cart-outline" size={28} color="#ffffff" />
 				</LinearGradient>
 
 				<View style={loginStyles.titleTextContainer}>
-					<Text style={loginStyles.title}>Qadhely</Text>
+					{/* one line always: on a narrow phone the font shrinks instead of breaking "Qadhel / y" */}
+					<Text style={loginStyles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>Qadhely</Text>
 				</View>
 				
 
