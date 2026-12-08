@@ -38,63 +38,68 @@ export interface ColorScheme {
 }
 
 
+// Fresh Market — warm and friendly, like a neighbourhood grocery: a cream background, deep green for
+// actions, a tomato-orange accent, soft rounded cards. The gradients keep their two stops so every
+// screen still works, but most are flat (or nearly) for a calmer, flatter look.
+// White text sits on primary, success and danger, so those stay dark enough for it; in dark mode
+// primary is also link text on the dark cards, so it sits between the two.
 const lightColors: ColorScheme = {
-	bg: "#f8fafc",
-	surface: "#ffffff",
-	text: "#1e293b",
-	textMuted: "#64748b",
-	border: "#e2e8f0",
-	primary: "#3b82f6",
-	success: "#10b981",
-	warning: "#f59e0b",
-	danger: "#ef4444",
-	shadow: "#000000",
+	bg: "#f6f1e7",
+	surface: "#fffdf8",
+	text: "#1c2420",
+	textMuted: "#6f6a5e",
+	border: "#e8dfcd",
+	primary: "#1f5b45",
+	success: "#1f7a4f",
+	warning: "#c2571d",
+	danger: "#c93c3c",
+	shadow: "#3c2d14",
 	gradients: {
-		background: ["#f8fafc", "#e2e8f0"],
-		surface: ["#ffffff", "#f8fafc"],
-		blue: ["#3b82f6", "#1a47c5"],
-		primary: ["#02fa1f", "#006c1e"],
-		success: ["#10b981", "#059669"],
-		warning: ["#f59e0b", "#d97706"],
-		danger: ["#ef4444", "#dc2626"],
-		muted: ["#9ca3af", "#6b7280"],
-		empty: ["#f3f4f6", "#e5e7eb"],
+		background: ["#f6f1e7", "#f1eadc"],
+		surface: ["#fffdf8", "#fffbf3"],
+		blue: ["#4f74a3", "#43668f"],
+		primary: ["#256b51", "#1f5b45"],
+		success: ["#248559", "#1f7a4f"],
+		warning: ["#ee7a3b", "#d9662a"],
+		danger: ["#d64545", "#c93c3c"],
+		muted: ["#857e70", "#766f62"],
+		empty: ["#efe8da", "#e6ddcb"],
 	},
 	backgrounds: {
-		input: "#ffffff",
-		editInput: "#ffffff",
+		input: "#fffdf8",
+		editInput: "#fffdf8",
 	},
 	statusBarStyle: "dark-content" as const,
 };
 
 
 const darkColors: ColorScheme = {
-	bg: "#0f172a",
-  	surface: "#1e293b",
- 	text: "#f1f5f9",
-	textMuted: "#94a3b8",
-  	border: "#334155",
-  	primary: "#60a5fa",
-	success: "#34d399",
-	warning: "#fbbf24",
-	danger: "#f87171",
+	bg: "#121a16",
+	surface: "#1c2723",
+	text: "#eef1ea",
+	textMuted: "#9aa59e",
+	border: "#2c3933",
+	primary: "#33906b",
+	success: "#2a8457",
+	warning: "#f08a4b",
+	danger: "#d24c47",
 	shadow: "#000000",
 	gradients: {
-		background: ["#0f172a", "#1e293b"],
-		surface: ["#1e293b", "#334155"],
-		blue: ["#3b82f6", "#1a47c5"],
-		primary: ["#02fa1f", "#006c1e"],
-		success: ["#10b981", "#059669"],
-		warning: ["#f59e0b", "#d97706"],
-		danger: ["#ef4444", "#dc2626"],
-		muted: ["#374151", "#4b5563"],
-		empty: ["#374151", "#4b5563"],
+		background: ["#121a16", "#16201b"],
+		surface: ["#1c2723", "#1a241f"],
+		blue: ["#4f74a3", "#43668f"],
+		primary: ["#33906b", "#2c7f5e"],
+		success: ["#2a8457", "#247349"],
+		warning: ["#ee7a3b", "#d9662a"],
+		danger: ["#d24c47", "#c44542"],
+		muted: ["#4a5751", "#3d4943"],
+		empty: ["#1f2b26", "#1a2420"],
 	},
 	backgrounds: {
-		input: "#1e293b",
-		editInput: "#0f172a",
-  	},
-  	statusBarStyle: "light-content" as const,
+		input: "#1c2723",
+		editInput: "#121a16",
+	},
+	statusBarStyle: "light-content" as const,
 };
 
 
@@ -110,7 +115,8 @@ const ThemeContext = createContext<undefined | ThemeContextType>(undefined);
 
 function ThemeProvider({ children }: { children: ReactNode }) {
 	
-	const [isDarkMode, setIsDarkMode] = useState(true);
+	// light (Fresh Market cream) until the user picks dark; their choice is saved and restored below
+	const [isDarkMode, setIsDarkMode] = useState(false);
 
   	useEffect(() => {
 		AsyncStorage.getItem("darkMode").then((value) => {

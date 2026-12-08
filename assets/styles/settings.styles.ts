@@ -21,15 +21,15 @@ export const createSettingsStyles = (colors: ColorScheme) => {
 		iconContainer: {
 			width: 56,
 			height: 56,
-			borderRadius: 16,
+			borderRadius: 18,
 			justifyContent: "center",
 			alignItems: "center",
 			marginRight: 16,
 		},
 		title: {
 			fontSize: 32,
-			fontWeight: "700",
-			letterSpacing: -1,
+			fontWeight: "800",
+			letterSpacing: -0.8,
 			color: colors.text,
 		},
 		scrollView: {
@@ -41,16 +41,15 @@ export const createSettingsStyles = (colors: ColorScheme) => {
 			paddingBottom: 120,
 		},
 		section: {
-			borderRadius: 20,
+			borderRadius: 24,
 			padding: 24,
-			shadowColor: "#0649ad",
-			shadowOffset: {
-				width: 0,
-				height: 4,
-			},
-			shadowOpacity: 0.1,
-			shadowRadius: 8,
-			elevation: 8, // elevation is used to create a shadow on the section, in android
+			shadowColor: colors.shadow,
+			shadowOpacity: 0.08,
+			shadowRadius: 14,
+			elevation: 2,
+			borderWidth: 1,
+			borderColor: colors.border,
+			shadowOffset: { width: 0, height: 6 },
 		},
 		sectionTitle: {
 			fontSize: 20,
@@ -73,7 +72,7 @@ export const createSettingsStyles = (colors: ColorScheme) => {
 			flexDirection: "row",
 			alignItems: "center",
 			padding: 20,
-			borderRadius: 16,
+			borderRadius: 18,
 			borderLeftWidth: 4,
 		},
 		statIconContainer: {
@@ -114,7 +113,7 @@ export const createSettingsStyles = (colors: ColorScheme) => {
 		settingIcon: {
 			width: 36,
 			height: 36,
-			borderRadius: 8,
+			borderRadius: 12,
 			justifyContent: "center",
 			alignItems: "center",
 			marginRight: 16,
@@ -140,7 +139,7 @@ export const createSettingsStyles = (colors: ColorScheme) => {
 		actionIcon: {
 			width: 36,
 			height: 36,
-			borderRadius: 8,
+			borderRadius: 12,
 			justifyContent: "center",
 			alignItems: "center",
 			marginRight: 16,

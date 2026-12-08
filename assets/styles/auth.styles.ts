@@ -30,7 +30,7 @@ export const createAuthStyles = (colors: ColorScheme) => {
 		iconContainer: {
 			width: 50,
 			height: 50,
-			borderRadius: 14,
+			borderRadius: 16,
 			justifyContent: "center",
 			alignItems: "center",
 			marginRight: 16,
@@ -39,10 +39,11 @@ export const createAuthStyles = (colors: ColorScheme) => {
 			flex: 1,
 		},
 		title: {
-			fontSize: 26,
-			fontWeight: "400",
+			fontSize: 28,
+			fontWeight: "800",
 			marginBottom: 4,
 			color: colors.text,
+			letterSpacing: -0.6,
 		},
 		subtitle: {
 			fontSize: 17,
@@ -74,8 +75,8 @@ export const createAuthStyles = (colors: ColorScheme) => {
 			// lets the field shrink on a narrow screen; in the browser a text field otherwise keeps its own
 			// width and pushes the button beside it off the screen
 			minWidth: 0,
-			borderWidth: 2,
-			borderRadius: 20,
+			borderWidth: 1.5,
+			borderRadius: 18,
 			paddingHorizontal: 20,
 			paddingVertical: 16,
 			fontSize: 17,
