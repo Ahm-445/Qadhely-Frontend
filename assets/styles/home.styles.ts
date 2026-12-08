@@ -239,7 +239,9 @@ export const createHomeStyles = (colors: ColorScheme) => {
 			padding: 8,
 			backgroundColor: colors.surface,
 			borderRadius: 20,
-			flexDirection: "row"
+			flexDirection: "row",
+			// the arrow sits level with "Back", not at the top of the row
+			alignItems: "center"
 		},
 		backButtonText: {
 			fontSize: 20,
